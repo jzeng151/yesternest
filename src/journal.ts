@@ -34,10 +34,23 @@ export async function localList(): Promise<Memory[]> {
     db.close()
   }
 }
-export async function localSave(m: Memory) {
+export async function localInsert(m: Memory) {
   const db = await open()
   try {
-    await db.put('memories', m)
+    await db.add('memories', m)
+  } finally {
+    db.close()
+  }
+}
+export async function localUpdate(m: Memory) {
+  const db = await open()
+  try {
+    const tx = db.transaction('memories', 'readwrite')
+    const update = tx.store.getKey(m.id).then((key) => {
+      if (key === undefined) throw Error('This memory was deleted. Your changes weren’t saved.')
+      return tx.store.put(m)
+    })
+    await Promise.all([update, tx.done])
   } finally {
     db.close()
   }
