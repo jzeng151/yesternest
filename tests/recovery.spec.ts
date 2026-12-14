@@ -78,6 +78,7 @@ test('a lost logout response clears private views across tabs without dropping a
   }
   await expect(draft).toHaveValue('Still writing this')
   await button(editor, 'Save changes').click()
+  await expect(editor.getByRole('dialog')).toBeHidden()
   await expect(button(editor, 'Save to account')).toHaveText('Save to account')
   await editor.reload()
   await button(editor, 'Journal').click()
