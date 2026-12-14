@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { ZodError } from 'zod'
 import { sessions } from './session.ts'
 import { memories } from './memories.ts'
+import { stories } from './stories.ts'
 
 const data = process.env.YN_DATA || '.data'
 if (data !== ':memory:') mkdirSync(data, { recursive: true, mode: 0o700 })
@@ -15,7 +16,7 @@ app.disable('x-powered-by')
 app.use((_req, res, next) => {
   res
     .set('X-Content-Type-Options', 'nosniff')
-    .set('Referrer-Policy', 'no-referrer')
+    .set('Referrer-Policy', 'strict-origin')
     .set('X-Frame-Options', 'DENY')
   next()
 })
@@ -28,6 +29,7 @@ app.use(
   sessions(db),
 )
 app.use('/api/memories', memories(db))
+app.use('/api', stories(db))
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Not found.' })
 })

@@ -35,7 +35,8 @@ export function sessions(db: DatabaseSync) {
   const api = express.Router()
   const throttle = rateLimit({
     windowMs: 60000,
-    limit: 15,
+    // Browser tests register multiple isolated accounts from the same loopback address.
+    limit: process.env.NODE_ENV === 'test' && process.env.YN_DATA === ':memory:' ? 60 : 15,
     message: { error: 'Try again in one minute.' },
   })
   api.use((req, res, next) => {
