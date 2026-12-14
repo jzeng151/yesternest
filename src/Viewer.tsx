@@ -16,6 +16,7 @@ export type Edits = {
   save: (next: Details) => Promise<void>
   remove: () => Promise<void>
   status: string
+  locked?: boolean
   actions?: ReactNode
 }
 
@@ -243,7 +244,7 @@ export function Viewer({ m, edits, back }: { m: View; edits?: Edits; back: () =>
               </button>
             </>
           )}
-          <button className="light" onClick={() => set(true)}>
+          <button className="light" disabled={edits?.locked} onClick={() => set(true)}>
             <BookOpen />
             Journal
           </button>

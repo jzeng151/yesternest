@@ -9,7 +9,60 @@ export type Details = {
   wide: boolean
   saved: number
 }
-export type Memory = Details & { photo: Blob; audio?: Blob }
+export type Memory = Details & { readonly photo: Blob; audio?: Blob }
+
+export function sameDetails(a: Details, b: Details) {
+  return (
+    a.id === b.id &&
+    a.title === b.title &&
+    a.note === b.note &&
+    a.place === b.place &&
+    a.period === b.period &&
+    a.wide === b.wide &&
+    a.saved === b.saved
+  )
+}
+
+export const memoryMoves = () => new BroadcastChannel('yesternest:memory-moved')
+
+// Reading Blob bytes is asynchronous and would close an IndexedDB transaction.
+// Compare them first, then recheck the editable fields in the final transaction.
+export async function checkTransfer(
+  snapshot: Memory,
+  phase: 'upload' | 'remove',
+  current: () => boolean,
+  samePhoto: (photo: Blob) => Promise<boolean>,
+) {
+  const changed = 'This browser memory changed. Reload your journal before trying again.'
+  function check(stored?: Memory) {
+    if (!stored) throw Error('This browser memory was deleted. Reload your journal.')
+    if (
+      !sameDetails(stored, snapshot) ||
+      stored.audio ||
+      stored.photo.size !== snapshot.photo.size ||
+      stored.photo.type !== snapshot.photo.type
+    )
+      throw Error(changed)
+    return stored.photo
+  }
+  const db = await open()
+  try {
+    const photo = check(await db.get('memories', snapshot.id))
+    if (!current()) return
+    if (!(await samePhoto(photo))) throw Error(changed)
+    const tx = db.transaction('memories', 'readwrite')
+    check(await tx.store.get(snapshot.id))
+    if (!current()) return
+    if (phase === 'remove') {
+      await Promise.all([tx.store.delete(snapshot.id), tx.done])
+      const channel = memoryMoves()
+      channel.postMessage(snapshot.id)
+      channel.close()
+    }
+  } finally {
+    db.close()
+  }
+}
 export const blank = (): Details => ({
   id: crypto.randomUUID(),
   title: '',
@@ -42,15 +95,19 @@ export async function localInsert(m: Memory) {
     db.close()
   }
 }
-export async function localUpdate(m: Memory) {
+export async function localUpdate({ id, title, place, note, period, wide }: Details) {
   const db = await open()
   try {
     const tx = db.transaction('memories', 'readwrite')
-    const update = tx.store.getKey(m.id).then((key) => {
-      if (key === undefined) throw Error('This memory was deleted. Your changes weren’t saved.')
-      return tx.store.put(m)
+    const update = tx.store.get(id).then(async (stored?: Memory) => {
+      if (!stored) throw Error('This memory was deleted. Your changes weren’t saved.')
+      // The original photo belongs to this ID, never to an editor's snapshot.
+      const updated = { ...stored, title, place, note, period, wide }
+      await tx.store.put(updated)
+      return updated
     })
-    await Promise.all([update, tx.done])
+    const [updated] = await Promise.all([update, tx.done])
+    return updated
   } finally {
     db.close()
   }
