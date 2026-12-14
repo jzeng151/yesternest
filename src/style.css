@@ -167,10 +167,7 @@ p.small {
   height: 100%;
   object-fit: contain;
 }
-.viewer .primary {
-  position: absolute;
-  bottom: 28px;
-}
+
 .view-head {
   position: absolute;
   top: 20px;

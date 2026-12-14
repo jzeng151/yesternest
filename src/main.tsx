@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowLeft, Camera, ImagePlus, BookOpen, Plus } from 'lucide-react'
-import { localList, localSave, photoMemory, nameOf, type Memory } from './journal'
+import { Camera, ImagePlus, Plus } from 'lucide-react'
+import { localDelete, localList, localSave, photoMemory, nameOf, type Memory } from './journal'
 import { useMedia, Sheet, message } from './ui'
 import '@fontsource-variable/dm-sans/index.css'
 import '@fontsource-variable/newsreader/index.css'
 import './style.css'
 
+import { Viewer } from './Viewer'
 function Capture({ close, save }: { close: () => void; save: (m: Memory) => Promise<void> }) {
   const [error, fail] = useState(''),
     [busy, lock] = useState(false)
@@ -64,30 +65,6 @@ function Card({ m }: { m: Memory }) {
     </button>
   )
 }
-function Viewer({ m }: { m: Memory }) {
-  const src = useMedia(m.photo)
-  const [journal, set] = useState(false)
-  return (
-    <main className="viewer">
-      <img src={src || undefined} alt={nameOf(m)} />
-      <div className="view-head">
-        <button aria-label="Back" onClick={() => (location.hash = '/journal')}>
-          <ArrowLeft />
-        </button>
-        <span>Saved in this browser only.</span>
-      </div>
-      <button className="primary" onClick={() => set(true)}>
-        <BookOpen />
-        Journal
-      </button>
-      {journal && (
-        <Sheet title="Journal" close={() => set(false)}>
-          {nameOf(m)}
-        </Sheet>
-      )}
-    </main>
-  )
-}
 function App() {
   const [route, go] = useState(location.hash),
     [items, set] = useState<Memory[]>([]),
@@ -107,7 +84,23 @@ function App() {
     location.hash = '/memory/' + m.id
   }
   const current = items.find((m) => route === '#/memory/' + m.id)
-  if (current) return <Viewer key={current.id} m={current} />
+  if (current)
+    return (
+      <Viewer
+        key={current.id}
+        m={current}
+        back={() => (location.hash = '/journal')}
+        edits={{
+          save: (next) => save({ ...current, ...next }),
+          status: 'Saved in this browser only.',
+          remove: async () => {
+            await localDelete(current.id)
+            set((p) => p.filter((m) => m.id !== current.id))
+            location.hash = '/journal'
+          },
+        }}
+      />
+    )
   return (
     <>
       <header>
@@ -122,6 +115,7 @@ function App() {
       <main className="wrap">
         <h1>My journal</h1>
         {error && <p role="alert">{error}</p>}
+        {!items.length && <p>Your journal is empty</p>}
         <div className="grid">
           {items.map((m) => (
             <Card key={m.id} m={m} />

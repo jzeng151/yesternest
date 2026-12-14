@@ -60,3 +60,17 @@ export async function photoMemory(file: File): Promise<Memory> {
     URL.revokeObjectURL(url)
   }
 }
+export async function localDelete(id: string) {
+  const db = await open()
+  try {
+    await db.delete('memories', id)
+  } finally {
+    db.close()
+  }
+}
+export type View = Details & {
+  photo: Blob | string
+  audio?: Blob | string
+  tags?: string[]
+  credit?: string
+}
