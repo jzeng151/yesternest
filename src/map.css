@@ -1,0 +1,99 @@
+.atlas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 32%);
+  height: 540px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #d8ddd2;
+  border-radius: 16px;
+  background: #fffef9;
+}
+.places {
+  padding: 8px 20px;
+  overflow: auto;
+}
+.places a,
+.place-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+}
+.place-head {
+  justify-content: space-between;
+}
+.places a {
+  padding: 14px 0;
+  border-top: 1px solid #e7e6dc;
+}
+.places img {
+  width: 78px;
+  height: 68px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.places small {
+  display: block;
+  color: #52675e;
+  margin-top: 4px;
+}
+.locator,
+.map {
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  position: relative;
+  z-index: 0;
+}
+.locator {
+  height: 200px;
+  border-radius: 10px;
+}
+.leaflet-container {
+  font-family: inherit;
+}
+.leaflet-container .pin {
+  border-radius: 50%;
+  border: 3px solid #fffef4;
+  background: #194939;
+  color: white;
+  box-shadow: 0 2px 7px #0c352b66;
+  text-align: center;
+  font-size: 15px;
+  line-height: 28px;
+  font-weight: 650;
+}
+.leaflet-container .pin:hover,
+.leaflet-container .pin:focus {
+  background: #bb4924;
+  outline: 2px solid #153e33;
+}
+.leaflet-tile-pane {
+  filter: saturate(0.45);
+}
+.leaflet-container .leaflet-control-attribution {
+  font-size: 11px;
+}
+.leaflet-container .leaflet-control-zoom a {
+  width: 35px;
+  height: 35px;
+  line-height: 35px;
+}
+.leaflet-container .leaflet-control-attribution svg {
+  width: 12px;
+  height: 8px;
+}
+@media (max-width: 720px) {
+  .atlas {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .map {
+    height: 340px;
+  }
+  .places {
+    max-height: 320px;
+  }
+}

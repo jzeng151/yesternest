@@ -4,7 +4,7 @@ export type Story = View & {
   tags: string[]
   lat: number
   lng: number
-  area?: boolean
+  kind?: 'area' | 'pin' | 'place'
 }
 function example(
   id: string,

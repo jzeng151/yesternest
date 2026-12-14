@@ -22,7 +22,8 @@ import './style.css'
 
 import { Viewer } from './Viewer'
 import { Header, Explore } from './Explore'
-import { examples } from './places'
+import { examples, type Story } from './places'
+import { Sharing } from './Sharing'
 function Capture({ close, save }: { close: () => void; save: (m: Memory) => Promise<void> }) {
   const [error, fail] = useState(''),
     [busy, lock] = useState(false)
@@ -85,13 +86,14 @@ function Card({ m, account = false }: { m: View; account?: boolean }) {
 }
 function App() {
   const { cloud, setCloud, ready, accountError, session, guardView, move, moving } = useAccount()
-  const [route, go] = useState(location.hash),
+  const [navigation, go] = useState({ route: location.hash }),
+    { route } = navigation,
     [items, set] = useState<Memory[]>([]),
     [hydrated, setHydrated] = useState(false),
     [capture, toggle] = useState(false),
     [error, fail] = useState('')
   useEffect(() => {
-    const onRoute = () => go(location.hash)
+    const onRoute = () => go({ route: location.hash })
     addEventListener('hashchange', onRoute)
     const moves = memoryMoves()
     moves.onmessage = ({ data: id }: MessageEvent<string>) => {
@@ -115,18 +117,43 @@ function App() {
   }
   const current = items.find((m) => route === '#/memory/' + m.id)
   const tab = route.slice(2).split('/')[0]
-  const stories = [...examples.slice(1), examples[0]]
-  const story = stories.find((m) => route === '#/visit/' + m.id)
+  const [publicItems, load] = useState<Story[]>([])
+  const [stale, refresh] = useState(0)
+  const [checked, report] = useState<{ navigation: typeof navigation; state: 'ready' | 'error' }>()
+  const state = checked?.navigation === navigation ? checked.state : 'waiting'
+  useEffect(() => {
+    let live = true
+    api<Story[]>('stories')
+      .then((rows) => {
+        if (live) {
+          load(rows)
+          report({ navigation, state: 'ready' })
+        }
+      })
+      .catch(() => {
+        if (live) {
+          load([])
+          report({ navigation, state: 'error' })
+        }
+      })
+    return () => {
+      live = false
+    }
+  }, [stale, navigation])
+  const stories = [...publicItems, ...examples.slice(1), examples[0]]
+  const visiting = tab === 'visit'
+  const story = (state === 'ready' ? stories : examples).find((m) => route === '#/visit/' + m.id)
   const [from, remember] = useState('')
   useEffect(() => {
-    if (!story) remember(tab)
-  }, [tab, story])
+    if (tab !== 'visit') remember(tab)
+  }, [tab])
+  const feed = visiting ? from : tab
   const accountMemory = cloud.memories.find((m) => route === '#/account/' + m.id)
   const owner = cloud.username
   const journal = tab === 'journal' || tab === 'memory' || tab === 'account'
   return (
     <>
-      {!story && !current && !accountMemory && (
+      {!visiting && !current && !accountMemory && (
         <Header tab={journal ? 'journal' : tab} add={() => toggle(true)}>
           {(ready || owner) && <AccountButton owner={owner} onChange={session} />}
         </Header>
@@ -171,6 +198,14 @@ function App() {
           back={() => (location.hash = '/journal')}
           edits={{
             status: 'Saved to your account.',
+            actions: (
+              <Sharing
+                owner={owner}
+                memory={accountMemory}
+                tags={stories.flatMap((m) => m.tags)}
+                refresh={() => refresh((n) => n + 1)}
+              />
+            ),
             save: async (next) => {
               const active = guardView()
               await updateDetails(owner, next)
@@ -227,12 +262,29 @@ function App() {
           </div>
         </main>
       ) : (
-        <Explore
-          key={story ? from : tab}
-          hidden={!!story}
-          stories={stories}
-          savedOnly={(story ? from : tab) === 'saved'}
-        />
+        <>
+          {!visiting && state === 'error' && (
+            <p role="alert" className="wrap">
+              Public memories could not load.{' '}
+              <button onClick={() => refresh((n) => n + 1)}>Retry</button>
+            </p>
+          )}
+          <Explore key={feed} hidden={visiting} stories={stories} savedOnly={feed === 'saved'} />
+        </>
+      )}
+      {visiting && !story && (
+        <main className="wrap empty">
+          <h2>
+            {state === 'waiting'
+              ? 'Opening memory…'
+              : state === 'error'
+                ? 'Could not load this memory.'
+                : 'This memory is unavailable.'}
+          </h2>
+          <a className="primary" href={from === 'saved' ? '#/saved' : '#/'}>
+            {from === 'saved' ? 'Saved places' : 'Explore New York'}
+          </a>
+        </main>
       )}
       {story && (
         <Viewer
