@@ -5,7 +5,7 @@ import { parseCookie } from 'cookie'
 import { z } from 'zod'
 import { examples } from '../src/places.ts'
 import { configuredNumber, createLinq } from '../server/linqCore.ts'
-import { conversation } from '../server/conversation.ts'
+import { conversation, messageInput } from '../server/conversation.ts'
 import { initJournal, journal, publicJpeg, publishedStories } from './journal.ts'
 
 interface Env {
@@ -24,13 +24,6 @@ interface Env {
   NEBIUS_MODEL?: string
 }
 
-const messageInput = z.object({
-  message: z.string().trim().min(1).max(1000),
-  storyId: z
-    .string()
-    .regex(/^[a-z0-9-]{1,36}$/)
-    .optional(),
-})
 const problem = (status: number, error: string) => Response.json({ error }, { status })
 
 // A single city object keeps membership, webhook receipts and publications in
@@ -119,7 +112,9 @@ export class CityJournal {
         if (webhook) return new Response(null, { status: await this.receive(req.headers, body) })
         if (req.headers.get('sec-fetch-site') === 'cross-site')
           return problem(403, 'Use Yesternest to send a message.')
-        const { message, storyId } = messageInput.parse(JSON.parse(new TextDecoder().decode(body)))
+        const { message, storyId, planKey } = messageInput.parse(
+          JSON.parse(new TextDecoder().decode(body)),
+        )
         const secure = url.protocol === 'https:'
         const name = secure ? '__Host-yn-chat' : 'yn-chat'
         const existing = parseCookie(req.headers.get('cookie') ?? '')[name]
@@ -128,7 +123,9 @@ export class CityJournal {
             ? existing
             : Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('hex')
         const actor = chat.actorId('web', token)
-        const answer = await chat.inOrder(actor, () => chat.respond(actor, message, storyId))
+        const answer = await chat.inOrder(actor, () =>
+          chat.respond(actor, message, storyId, planKey),
+        )
         return Response.json(answer, {
           headers: {
             'Set-Cookie': `${name}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=604800${secure ? '; Secure' : ''}`,

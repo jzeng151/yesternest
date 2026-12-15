@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from 'react'
 import {
   ArrowUp,
   ArrowUpRight,
@@ -7,16 +15,18 @@ import {
   Trees,
   MessagesSquare,
   ShieldCheck,
+  UsersRound,
 } from 'lucide-react'
 import { examples } from './places'
 import './planner.css'
 
-type Message = { message: string; storyId?: string; label?: string }
-type Answer = { reply: string; photo?: string }
+type Message = { message: string; storyId?: string; label?: string; planKey?: string }
+type Answer = { reply: string; photo?: string; planKey?: string }
 type Exchange = { request: Message; answer?: Answer }
 type Turn = { input: string; reply: string; at: string }
 type Health = { ok: boolean; number: string | null; ai?: boolean }
 type Props = {
+  ref: Ref<{ focus: () => void }>
   children?: ReactNode
   requested?: { id: string; title: string }
   onHandled?: () => void
@@ -101,7 +111,7 @@ function PlanPhoto({ photo }: { photo: string }) {
   return <img src={photo} alt={memory?.title ?? 'Photo from the suggested memory'} />
 }
 
-export function Planner({ children, requested, onHandled }: Props = {}) {
+export function Planner({ ref, children, requested, onHandled }: Props) {
   const [health, setHealth] = useState<Health | null>()
   const number =
     health?.ok && health.number && /^\+[1-9]\d{6,14}$/.test(health.number) ? health.number : null
@@ -112,7 +122,21 @@ export function Planner({ children, requested, onHandled }: Props = {}) {
   const log = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const last = chat.at(-1)
+  const planKey = chat.findLast((turn) => turn.answer?.planKey)?.answer?.planKey
   const busy = !!last && !last.answer && !failed
+
+  function focus() {
+    input.current?.focus({ preventScroll: true })
+    input.current?.closest('.planner-chat')?.scrollIntoView({ block: 'center' })
+    input.current?.form?.scrollIntoView({ block: 'nearest' })
+  }
+  useImperativeHandle(ref, () => ({ focus }), [])
+
+  // A reply can insert the group action above the field after it was focused.
+  useLayoutEffect(() => {
+    const field = input.current
+    if (field && field === document.activeElement) field.form?.scrollIntoView({ block: 'nearest' })
+  }, [last, failed, number])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -133,11 +157,8 @@ export function Planner({ children, requested, onHandled }: Props = {}) {
       label: 'Experience this: ' + requested.title,
     })
     onHandled?.()
-    // The parent can still be switching from the map to the feed on this render.
-    requestAnimationFrame(() => {
-      input.current?.focus({ preventScroll: true })
-      input.current?.closest('.planner-chat')?.scrollIntoView({ block: 'center' })
-    })
+    // Wait for the new conversation to take up space before centering the chat.
+    requestAnimationFrame(focus)
   }, [requested, onHandled, busy])
 
   useEffect(() => {
@@ -154,12 +175,12 @@ export function Planner({ children, requested, onHandled }: Props = {}) {
     if (!request.storyId) input.current?.focus({ preventScroll: true })
     setFailed(false)
     setChat((prev) => [...(failed ? prev.slice(0, -1) : prev), { request }])
-    const { message, storyId } = request
+    const { message, storyId, planKey } = request
     try {
       const response = await fetch('/api/brain', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Yesternest': 'guest' },
-        body: JSON.stringify({ message, storyId }),
+        body: JSON.stringify({ message, storyId, planKey }),
         signal: AbortSignal.timeout(30000),
       })
       if (!response.ok) throw Error()
@@ -194,7 +215,7 @@ export function Planner({ children, requested, onHandled }: Props = {}) {
               <MessagesSquare /> <span>Text START to {number}</span> <ArrowUpRight />
             </a>
           )}
-          {!last && <p>Get a New York photo and an outing to match your mood.</p>}
+          {!last && <p>Pick an outing, then check for a group. You decide whether to join.</p>}
           <div role="log" aria-label="Your conversation" ref={log} tabIndex={last ? 0 : -1}>
             {chat.map(({ request, answer }, i) => (
               <div key={i}>
@@ -232,11 +253,16 @@ export function Planner({ children, requested, onHandled }: Props = {}) {
               </button>
             </div>
           )}
+          {last?.answer?.planKey && last.answer.photo !== undefined && (
+            <button className="group-offer" onClick={() => send({ message: 'GROUP', planKey })}>
+              <UsersRound /> Check for a group
+            </button>
+          )}
           <form
             onSubmit={(event) => {
               event.preventDefault()
               if (!draft.trim() || busy) return
-              void send({ message: draft.trim() })
+              void send({ message: draft.trim(), planKey })
               setDraft('')
             }}
           >

@@ -60,7 +60,7 @@
 .sheet fieldset select {
   appearance: auto;
 }
-@media (max-width: 760px) {
+@media (max-width: 830px) {
   .section-title .search {
     order: 3;
     width: 100%;
