@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import { z } from 'zod'
@@ -165,7 +166,7 @@ export function createLinq(
       part?.url && URL.parse(part.url)?.protocol === 'https:'
         ? { url: part.url, mime: part.mime_type ?? undefined }
         : undefined
-    if (!text && !media && !multiple) return 204
+    if (!text && !part) return 204
     const now = Date.now()
     const lease = now + 60_000
     if (!claim.run(id, lease, now).changes) return done.get(id) ? 200 : 503
@@ -179,12 +180,16 @@ export function createLinq(
               'I processed your last message but lost the reply. Send STATUS for a group or REVIEW PHOTO for your journal.',
           }
         } else {
-          answer = multiple
-            ? {
-                reply:
-                  'Please send one photo at a time, with an optional caption. No photos were saved.',
-              }
-            : await respond(sender, text, id, media)
+          if (multiple) {
+            answer = {
+              reply:
+                'Please send one photo at a time, with an optional caption. No photos were saved.',
+            }
+          } else if (part && !media) {
+            answer = { reply: 'Nothing saved. I couldn’t read that attachment.' }
+          } else {
+            answer = await respond(sender, text, id, media)
+          }
           remember.run(id)
           pending.set(id, answer)
           setTimeout(() => pending.delete(id), 5 * 60_000).unref?.()
