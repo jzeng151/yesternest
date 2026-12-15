@@ -1,6 +1,6 @@
 import { Compass, UsersRound } from 'lucide-react'
-import { Scene } from './Scene'
 import './rooftop.css'
+import { Film } from './Film'
 
 export function Rooftop({ explore, plan }: { explore: () => void; plan: () => void }) {
   return (
@@ -37,9 +37,7 @@ export function Rooftop({ explore, plan }: { explore: () => void; plan: () => vo
           </button>
         </div>
       </div>
-      <div className="film">
-        <Scene />
-      </div>
+      <Film />
     </section>
   )
 }
