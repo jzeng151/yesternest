@@ -324,6 +324,26 @@ test('invalid signing configuration fails closed even if base64 decoding ignores
   assert.equal(requests.length, 0)
 })
 
+test('a missing or insecure media URL never turns a private caption into a command', async (t) => {
+  let calls = 0
+  const { post, requests } = await setup(t, async () => {
+    calls++
+    return { reply: 'Unexpected' }
+  })
+  for (const url of [undefined, 'http://cdn.example/photo.jpg']) {
+    const event = incoming()
+    const parts = [
+      { type: 'text', value: 'LEAVE' },
+      { type: 'media', url },
+    ]
+    const delivery = { ...event, data: { ...event.data, parts } }
+    assert.equal(await post(delivery), 200)
+  }
+  assert.equal(calls, 0)
+  assert.equal(requests.length, 2)
+  for (const request of requests) assert.match(await request.text(), /nothing saved/i)
+})
+
 test('multiple attachments get one helpful reply without running commands', async (t) => {
   let called = false
   const { post, requests } = await setup(t, async () => {
