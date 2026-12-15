@@ -1,4 +1,9 @@
 import { featuredTags } from '../src/catalog.ts'
+import { z } from 'zod'
+
+const completion = z.object({
+  choices: z.array(z.object({ message: z.object({ content: z.string() }) })),
+})
 
 // The model gets only the current planning request, never the sender, other turns,
 // photos or journal. It can suggest catalog tags, not issue commands or write plans.
@@ -36,7 +41,7 @@ export async function hints(
       }),
     })
     if (!result.ok) return []
-    const tags = JSON.parse((await result.json()).choices[0].message.content)
+    const tags = JSON.parse(completion.parse(await result.json()).choices[0].message.content)
     if (!Array.isArray(tags)) return []
     return [...new Set(tags.filter((tag) => featuredTags.includes(tag)))].slice(0, 4)
   } catch {

@@ -30,6 +30,14 @@ Open the printed loopback URL. The first visit needs no account or third-party k
 - `NEBIUS_API_KEY` and `NEBIUS_MODEL` enable [Token Factory](https://docs.tokenfactory.nebius.com/api-reference/introduction) to suggest approved tags from the current planning request. Without both, or on timeout, planning uses local matching. The model never chooses group actions or reads journal entries. Don't send sensitive information in a planning request.
 - In Merry Shipmas, save the production page and Linq number and open **Connect your app**. Set `MS_PROJECT_ID` for `/u.js` and `MS_INGEST_KEY` for [server-side sender counts](https://github.com/nerdconf/shipmas-starter/tree/main/ai-system). Both counters run only in production. Only signed inbound Linq messages use the `linq` channel. The script is integrity-pinned in `server/counter.ts`; review upstream changes before updating the digest. Check the registered origin in a private window and confirm the event counter is live; localhost isn't eligible.
 
+## Cloudflare Workers deployment
+
+Use a clean checkout with Node 24 and `npm ci`. Run `npm run build:cloud` and `npm run test:cloud` to exercise the browser suite against a local Worker with isolated storage. Run `npx wrangler login` and `npm run deploy:cloud` to publish the built assets and Worker. Choose a unique Worker name in `cloud/wrangler.jsonc` if you are deploying a separate instance.
+
+Set each of `LINQ_PHONE_NUMBER`, `LINQ_API_KEY`, `LINQ_WEBHOOK_SECRET` and `PUBLIC_URL` with `npx wrangler secret put NAME -c cloud/wrangler.jsonc`. Use the HTTPS Worker origin for `PUBLIC_URL`. Check `/api/health`, `/api/linq/photos/river.jpg`, and the browser tester before changing the Linq subscription. Verify with a real incoming text after switching. Optional counter and model settings above also use Worker secrets.
+
+This demo runs a single SQLite Durable Object for NYC. It starts empty: it does not import local accounts, photos or chat history. The Images binding processes web uploads; editorial JPEGs are generated at build time. The Worker sends photos but does not save incoming text attachments. Monitor storage, image transformation and request quotas before inviting a larger audience. Redeployment retains data; reverting code does not restore a database backup.
+
 ## Private account storage
 
 Open a memory and choose **Save to account**. Sign in or create a username with a unique passphrase. After sign-in, confirm the transfer to the displayed account. Saving a guest memory and signing in alone never upload it. A successful transfer moves the private entry from the browser into your account. Browser-only entries remain visible to anyone using the same browser profile, even after sign-out.
