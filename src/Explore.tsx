@@ -1,9 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { catalog, tagKey } from './catalog'
+const PlaceMap = lazy(() => import('./MapView').then((m) => ({ default: m.PlaceMap })))
 import {
   ArrowRight,
   ArrowLeft,
   Bookmark,
   MapPin,
+  Map as MapIcon,
   Sunset,
   Trees,
   Building2,
@@ -141,6 +144,7 @@ export function Explore({
   hidden: boolean
 }) {
   const [saved, store] = useState(() => bookmarks(stories)),
+    [map, setMap] = useState(false),
     [tag, choose] = useState('All'),
     [search, find] = useState(''),
     [err, fail] = useState('')
@@ -163,11 +167,13 @@ export function Explore({
     (m) =>
       (!savedOnly || saved.includes(m.id)) &&
       (tag === 'All' || m.tags.includes(tag)) &&
-      [m.title, m.place, ...m.tags].join(' ').toLowerCase().includes(search.trim().toLowerCase()),
+      tagKey(search)
+        .split(' ')
+        .every((word) => tagKey([m.title, m.place, ...m.tags].join(' ')).includes(word)),
   )
   return (
     <main hidden={hidden} className="wrap explore">
-      {!savedOnly && <Feature />}
+      {!savedOnly && !map && <Feature />}
       <div className="section-title">
         <h1>{savedOnly ? 'Saved places' : 'Explore New York'}</h1>
         <label className="search">
@@ -177,9 +183,26 @@ export function Explore({
             value={search}
             placeholder="Search places or tags"
             aria-label="Search places or tags"
+            list="catalog"
             onChange={(e) => find(e.target.value)}
           />
         </label>
+        <datalist id="catalog">
+          {search.trim() &&
+            [...catalog(stories.flatMap((m) => m.tags)).values()]
+              .filter((t) => tagKey(t).includes(tagKey(search)))
+              .map((t) => <option key={t} value={t} />)}
+        </datalist>
+        <div className="views">
+          <button aria-label="Feed" aria-pressed={!map} onClick={() => setMap(false)}>
+            <LayoutGrid />
+            <span>Feed</span>
+          </button>
+          <button aria-label="Map" aria-pressed={map} onClick={() => setMap(true)}>
+            <MapIcon />
+            <span>Map</span>
+          </button>
+        </div>
       </div>
       <div className="filters">
         {filters.map(([t, Icon]) => (
@@ -190,31 +213,37 @@ export function Explore({
         ))}
       </div>
       {err && <p role="alert">{err}</p>}
-      <div className="grid stories">
-        {visible.map((m) => (
-          <article key={m.id} className="card">
-            <a aria-label={m.title} href={'#/visit/' + m.id}>
-              <div className="print">
-                <img src={m.photo} alt="" loading="lazy" />
-                {m.wide && <span className="wide">Wide view</span>}
-              </div>
-              <strong>{m.title}</strong>
-              <small>
-                <MapPin />
-                {m.place}
-              </small>
-            </a>
-            <button
-              className="mark icon"
-              aria-label={(saved.includes(m.id) ? 'Unsave ' : 'Save ') + m.place}
-              aria-pressed={saved.includes(m.id)}
-              onClick={() => toggle(m.id)}
-            >
-              <Bookmark fill={saved.includes(m.id) ? 'currentColor' : 'none'} />
-            </button>
-          </article>
-        ))}
-      </div>
+      {map && visible.length > 0 ? (
+        <Suspense fallback={<p>Loading map…</p>}>
+          <PlaceMap stories={visible} />
+        </Suspense>
+      ) : (
+        <div className="grid stories">
+          {visible.map((m) => (
+            <article key={m.id} className="card">
+              <a href={'#/visit/' + m.id}>
+                <div className="print">
+                  <img src={m.photo} alt="" loading="lazy" />
+                  {m.wide && <span className="wide">Wide view</span>}
+                </div>
+                <strong>{m.title}</strong>
+                <small>
+                  <MapPin />
+                  {m.place}
+                </small>
+              </a>
+              <button
+                className="mark icon"
+                aria-label={(saved.includes(m.id) ? 'Unsave ' : 'Save ') + m.place}
+                aria-pressed={saved.includes(m.id)}
+                onClick={() => toggle(m.id)}
+              >
+                <Bookmark fill={saved.includes(m.id) ? 'currentColor' : 'none'} />
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
       {!visible.length && (
         <div className="empty">
           {savedOnly && !saved.length ? (
