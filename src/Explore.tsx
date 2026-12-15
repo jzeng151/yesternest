@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { type Story, examples } from './places'
 import './explore.css'
+import { Planner } from './Planner'
 export function Header({
   tab,
   add,
@@ -138,16 +139,23 @@ export function Explore({
   stories,
   savedOnly,
   hidden,
+  requested,
+  onHandled,
 }: {
   stories: Story[]
   savedOnly: boolean
   hidden: boolean
+  requested?: { id: string; title: string }
+  onHandled: () => void
 }) {
   const [saved, store] = useState(() => bookmarks(stories)),
     [map, setMap] = useState(false),
     [tag, choose] = useState('All'),
     [search, find] = useState(''),
     [err, fail] = useState('')
+  useEffect(() => {
+    if (requested) setMap(false)
+  }, [requested])
   useEffect(() => {
     const sync = () => store(bookmarks(stories))
     addEventListener('storage', sync)
@@ -173,7 +181,13 @@ export function Explore({
   )
   return (
     <main hidden={hidden} className="wrap explore">
-      {!savedOnly && !map && <Feature />}
+      {!savedOnly && (
+        <div hidden={map}>
+          <Planner requested={requested} onHandled={onHandled}>
+            <Feature />
+          </Planner>
+        </div>
+      )}
       <div className="section-title">
         <h1>{savedOnly ? 'Saved places' : 'Explore New York'}</h1>
         <label className="search">

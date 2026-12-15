@@ -12,7 +12,8 @@
     "build": "npm run typecheck && vite build",
     "test": "playwright test",
     "preview": "node server/app.ts",
-    "start": "node server/app.ts"
+    "start": "node --env-file-if-exists=.env server/app.ts",
+    "test:server": "node --test \"tests/*.test.ts\""
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

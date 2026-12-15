@@ -34,6 +34,16 @@ function sharedTags(db: DatabaseSync) {
   const rows = db.prepare('SELECT content FROM stories ORDER BY rowid').all()
   return catalog(rows.flatMap((row) => (JSON.parse(String(row.content)) as PublicDetails).tags))
 }
+export function publishedStories(db: DatabaseSync) {
+  const rows = db.prepare('SELECT id,content FROM stories ORDER BY rowid DESC').all()
+  return rows.map(({ id, content }) => ({
+    id: String(id),
+    ...(JSON.parse(String(content)) as PublicDetails),
+    period: '',
+    saved: 0,
+    photo: `/api/stories/${id}/photo`,
+  }))
+}
 export function stories(db: DatabaseSync) {
   db.exec(
     `CREATE TABLE IF NOT EXISTS stories(id TEXT PRIMARY KEY,owner TEXT NOT NULL,source TEXT NOT NULL,content TEXT NOT NULL,display BLOB NOT NULL,UNIQUE(owner,source),FOREIGN KEY(owner,source) REFERENCES memories(owner,id) ON DELETE CASCADE);
@@ -53,16 +63,7 @@ export function stories(db: DatabaseSync) {
     db.exec('ALTER TABLE stories ADD COLUMN submissionId TEXT')
   const api = express.Router()
   api.get('/stories', (_, res) => {
-    const rows = db.prepare('SELECT id,content FROM stories ORDER BY rowid DESC').all()
-    res.json(
-      rows.map(({ id, content }) => ({
-        id,
-        ...JSON.parse(String(content)),
-        period: '',
-        saved: 0,
-        photo: `/api/stories/${id}/photo`,
-      })),
-    )
+    res.json(publishedStories(db))
   })
   api.get('/stories/:id/photo', (req, res) => {
     const row = db.prepare('SELECT display FROM stories WHERE id=?').get(req.params.id)

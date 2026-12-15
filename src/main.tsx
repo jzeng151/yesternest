@@ -144,6 +144,7 @@ function App() {
   const visiting = tab === 'visit'
   const story = (state === 'ready' ? stories : examples).find((m) => route === '#/visit/' + m.id)
   const [from, remember] = useState('')
+  const [requested, requestPlan] = useState<{ id: string; title: string }>()
   useEffect(() => {
     if (tab !== 'visit') remember(tab)
   }, [tab])
@@ -269,7 +270,14 @@ function App() {
               <button onClick={() => refresh((n) => n + 1)}>Retry</button>
             </p>
           )}
-          <Explore key={feed} hidden={visiting} stories={stories} savedOnly={feed === 'saved'} />
+          <Explore
+            key={feed}
+            hidden={visiting}
+            stories={stories}
+            savedOnly={feed === 'saved'}
+            requested={!visiting ? requested : undefined}
+            onHandled={() => requestPlan(undefined)}
+          />
         </>
       )}
       {visiting && !story && (
@@ -290,6 +298,10 @@ function App() {
         <Viewer
           key={story.id}
           m={story}
+          experience={() => {
+            requestPlan({ id: story.id, title: story.title })
+            location.hash = '/'
+          }}
           back={() => (location.hash = from === 'saved' ? '/saved' : '/')}
         />
       )}
