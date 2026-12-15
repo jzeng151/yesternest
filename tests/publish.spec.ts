@@ -78,11 +78,17 @@ test('the share is a separate GPS-free snapshot and revocation removes its image
   expect((await sharp(image).metadata()).exif).toBeDefined()
   const bytes = await (await anon.get(published.photo)).body()
   expect((await sharp(bytes).metadata()).exif).toBeUndefined()
+  const photoUrl = `/api/linq/photos/${postId}.jpg`
+  const jpeg = await anon.get(photoUrl)
+  expect(jpeg.headers()['content-type']).toBe('image/jpeg')
+  expect((await sharp(await jpeg.body()).metadata()).exif).toBeUndefined()
+  expect((await anon.get(`/api/linq/photos/${id}.jpg`)).status()).toBe(404)
   expect((await anon.delete(path + '/publish', { headers })).status()).toBe(401)
   expect((await request.delete(path + '/publish?version=' + postId, { headers })).ok()).toBeTruthy()
   expect((await status()).revision).not.toBe(revision)
   expect((await request.post(path + '/publish', { headers, data: post })).status()).toBe(400)
   expect((await anon.get(published.photo)).status()).toBe(404)
+  expect((await anon.get(photoUrl)).status()).toBe(404)
   expect(await (await request.get(path + '/photo')).body()).toEqual(image)
 
   const point = { lat: 40.74312, lng: -73.99123 }

@@ -1,6 +1,8 @@
 # Yesternest
 
-A New York City photo journal. Drop in a photo, revisit it full-screen, and write down what was outside the frame. The Explore collection uses [credited CC0 photographs](public/photos/CREDITS.md) and editorial examples, not simulated customer activity.
+Turn a New York City photo memory into an outing by text. Send **START**, then try **A free sunset photo walk in Brooklyn**. The reply includes a place to start, an activity and an alternative if you want one. Try **ANOTHER**, or **GROUP** to look for company. No login or app download is required. The Explore collection uses [credited CC0 photographs](public/photos/CREDITS.md) and editorial examples, not simulated customer activity.
+
+The browser tester and Linq direct messages use the same planner. The tester has its own group pool, separate from phone participants. On the site, open a public memory and choose **Experience this** to start with that particular visit. Your private journal is never a recommendation source.
 
 ## Run locally
 
@@ -12,6 +14,21 @@ npm run dev
 ```
 
 Open the printed loopback URL. The first visit needs no account or third-party keys. Guest photos and notes live in this browser’s IndexedDB on this origin, not in the repository. Clearing site data can erase them. Bookmarks are browser-local. Do not use this as your only copy.
+
+## Connect a Linq number
+
+1. Use the [event sandbox](https://linqapp.com/s/events/merry-shipmas) to get a number and API key. Host `npm run build` then `npm start` behind HTTPS with persistent storage (below). Use a fresh `YN_DATA` directory for a demo, never a copy of your personal journal. Don't tunnel the Vite dev server.
+2. In Linq, subscribe to `message.received` on your line. The target is your public origin followed by `/api/linq/webhook?version=2026-02-03`. Copy the signing secret from Linq. See [signature and event documentation](https://docs.linqapp.com/channel/imessage/guides/webhooks/).
+3. Set `LINQ_PHONE_NUMBER` (E.164), `LINQ_API_KEY`, `LINQ_WEBHOOK_SECRET` and `PUBLIC_URL` (the public HTTPS origin without a path) on the server. `npm start` also loads a local ignored `.env` if present. Restart after changes. Never put secrets in client-side `VITE_` variables, screenshots or logs.
+4. Open `/` on an iPhone, tap the text button and **send START yourself**. The sandbox is inbound-first. Request an outing, check the actual reply and photo on your phone, then check the browser tester and `GET /api/turns` separately. The health check reports configuration, not delivery. Record the real thread for the demo; hide contact details.
+
+`GET /api/health` and `GET /api/turns` are public. `POST /api/brain` accepts JSON with `message` (1–1000 characters) and optionally `storyId`; it returns `reply` and optionally `photo`. Browser context uses a separate seven-day HttpOnly cookie. The live preview retains only the latest five sanitized summaries: no free-form request text, private photos, sender handles or group meeting details. Testers cannot impersonate phone senders through the web API.
+
+**Optional integrations:**
+
+- Text photo capture is off unless `LINQ_MEDIA_HOSTS` lists the exact trusted delivery hostnames used by your Linq environment, separated by commas. Verify them with Linq, not an arbitrary user link. Send one JPEG, PNG or WebP (8 MiB and 24 MP max) with `SAVE PHOTO | private note`. This creates a separate phone journal, not a web account. Anyone controlling the same messaging handle can access it. Send `REVIEW PHOTO` then `REVIEW PHOTO ID` for details. To share, replace ID and title in `PUBLISH PHOTO ID | Central Park | Public title`, review the proposed details and confirm with the code within ten minutes. `UNPUBLISH PHOTO ID` cancels the preview or publication; `DELETE PHOTO ID` removes both versions from this server. Chat and device copies can remain.
+- `NEBIUS_API_KEY` and `NEBIUS_MODEL` enable [Token Factory](https://docs.tokenfactory.nebius.com/api-reference/introduction) to suggest approved tags from the current planning request. Without both, or on timeout, planning uses local matching. The model never chooses group actions or reads journal entries. Don't send sensitive information in a planning request.
+- In Merry Shipmas, save the production page and Linq number and open **Connect your app**. Set `MS_PROJECT_ID` for `/u.js` and `MS_INGEST_KEY` for [server-side sender counts](https://github.com/nerdconf/shipmas-starter/tree/main/ai-system). Both counters run only in production. Only signed inbound Linq messages use the `linq` channel. The script is integrity-pinned in `server/counter.ts`; review upstream changes before updating the digest. Check the registered origin in a private window and confirm the event counter is live; localhost isn't eligible.
 
 ## Private account storage
 
@@ -36,6 +53,7 @@ The map uses Leaflet and [OpenStreetMap](https://www.openstreetmap.org/copyright
 ```sh
 npx playwright install chromium --only-shell
 npm run build
+npm run test:server
 npm test
 ```
 

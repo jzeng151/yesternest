@@ -199,7 +199,17 @@ function Panorama({ src, title }: { src: string; title: string }) {
     </>
   )
 }
-export function Viewer({ m, edits, back }: { m: View; edits?: Edits; back: () => void }) {
+export function Viewer({
+  m,
+  edits,
+  back,
+  experience,
+}: {
+  m: View
+  edits?: Edits
+  back: () => void
+  experience?: () => void
+}) {
   const src = useMedia(m.photo),
     audio = useMedia(m.audio)
   const [journal, set] = useState(false),
@@ -227,6 +237,11 @@ export function Viewer({ m, edits, back }: { m: View; edits?: Edits; back: () =>
           <small>{[m.title && m.place, m.period].filter(Boolean).join(' · ')}</small>
         </div>
         <div className="choices">
+          {experience && (
+            <button className="primary" onClick={experience}>
+              Experience this
+            </button>
+          )}
           {audio && (
             <>
               <audio

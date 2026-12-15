@@ -1,0 +1,270 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  ArrowUp,
+  ArrowUpRight,
+  MessageCircle,
+  Sunset,
+  Trees,
+  MessagesSquare,
+  ShieldCheck,
+} from 'lucide-react'
+import { examples } from './places'
+import './planner.css'
+
+type Message = { message: string; storyId?: string; label?: string }
+type Answer = { reply: string; photo?: string }
+type Exchange = { request: Message; answer?: Answer }
+type Turn = { input: string; reply: string; at: string }
+type Health = { ok: boolean; number: string | null; ai?: boolean }
+type Props = {
+  children?: ReactNode
+  requested?: { id: string; title: string }
+  onHandled?: () => void
+}
+
+async function read<T>(path: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(path, {
+    cache: 'no-store',
+    signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+  })
+  if (!response.ok) throw Error()
+  return response.json()
+}
+
+function RecentRequests({ latest }: { latest?: Answer }) {
+  const [turns, setTurns] = useState<Turn[] | null>()
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    let timer: number
+    async function poll() {
+      try {
+        const data = await read<{ turns: Turn[] }>('/api/turns', signal)
+        // Never merge the local transcript into the server's fixed public labels.
+        const rows = data.turns
+          .slice(-5)
+          .filter(
+            ({ input, reply, at }) =>
+              typeof input === 'string' &&
+              typeof reply === 'string' &&
+              Number.isFinite(Date.parse(at)) &&
+              !/@|https?:|www\.|\d[\d ().+-]{6,}\d/i.test(input + reply),
+          )
+        if (!signal.aborted) setTurns(rows)
+      } catch {
+        if (!signal.aborted) setTurns(null)
+      }
+      if (!signal.aborted) timer = window.setTimeout(poll, 10000)
+    }
+    void poll()
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+    }
+  }, [latest])
+
+  return (
+    <section className="planner-recent" aria-label="Privacy-safe summaries">
+      <div>
+        <ShieldCheck />
+        Privacy-safe summaries
+      </div>
+      {turns?.length ? (
+        <ol>
+          {turns.map(({ input, reply, at }, i) => (
+            <li key={at + i}>
+              <time dateTime={at}>
+                {new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+              </time>
+              <span>
+                <b>{input}</b> · {reply}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <span>
+          {turns === null
+            ? 'Recent requests unavailable. Retrying shortly.'
+            : turns
+              ? 'No requests yet.'
+              : 'Loading recent requests…'}
+        </span>
+      )}
+    </section>
+  )
+}
+
+function PlanPhoto({ photo }: { photo: string }) {
+  const memory = examples.find((m) => m.photo === photo)
+  if (!memory && !/^\/api\/stories\/[\w-]+\/photo$/.test(photo)) return null
+  return <img src={photo} alt={memory?.title ?? 'Photo from the suggested memory'} />
+}
+
+export function Planner({ children, requested, onHandled }: Props = {}) {
+  const [health, setHealth] = useState<Health | null>()
+  const number =
+    health?.ok && health.number && /^\+[1-9]\d{6,14}$/.test(health.number) ? health.number : null
+  const handled = useRef<Props['requested']>(undefined)
+  const [draft, setDraft] = useState('')
+  const [chat, setChat] = useState<Exchange[]>([])
+  const [failed, setFailed] = useState(false)
+  const log = useRef<HTMLDivElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const last = chat.at(-1)
+  const busy = !!last && !last.answer && !failed
+
+  useEffect(() => {
+    const controller = new AbortController()
+    read<Health>('/api/health', controller.signal)
+      .then(setHealth)
+      .catch(() => {
+        if (!controller.signal.aborted) setHealth(null)
+      })
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    if (!requested || handled.current === requested || busy) return
+    handled.current = requested
+    void send({
+      message: 'Experience this',
+      storyId: requested.id,
+      label: 'Experience this: ' + requested.title,
+    })
+    onHandled?.()
+    // The parent can still be switching from the map to the feed on this render.
+    requestAnimationFrame(() => {
+      input.current?.focus({ preventScroll: true })
+      input.current?.closest('.planner-chat')?.scrollIntoView({ block: 'center' })
+    })
+  }, [requested, onHandled, busy])
+
+  useEffect(() => {
+    const box = log.current
+    if (!box) return
+    const reply = box.lastElementChild?.querySelector('.planner-answer')
+    box.scrollTop = reply
+      ? box.scrollTop + reply.getBoundingClientRect().top - box.getBoundingClientRect().top
+      : box.scrollHeight
+  }, [chat, failed])
+
+  async function send(request: Message) {
+    if (busy || !request.message) return
+    if (!request.storyId) input.current?.focus({ preventScroll: true })
+    setFailed(false)
+    setChat((prev) => [...(failed ? prev.slice(0, -1) : prev), { request }])
+    const { message, storyId } = request
+    try {
+      const response = await fetch('/api/brain', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Yesternest': 'guest' },
+        body: JSON.stringify({ message, storyId }),
+        signal: AbortSignal.timeout(30000),
+      })
+      if (!response.ok) throw Error()
+      const answer: Answer = await response.json()
+      if (typeof answer.reply !== 'string' || !answer.reply.trim()) throw Error()
+      setChat((prev) => [...prev.slice(0, -1), { request, answer }])
+    } catch {
+      setFailed(true)
+    }
+  }
+
+  return (
+    <section className="planner" aria-labelledby="planner-title">
+      <div className="planner-spread">
+        {children}
+        <div className="planner-chat">
+          <div className="eyebrow">
+            <MessageCircle />
+            New York by text
+            {!last && (
+              <button onClick={() => send({ message: 'START' })}>
+                START <ArrowUpRight />
+              </button>
+            )}
+          </div>
+          <h2 id="planner-title">Where to next?</h2>
+          {number && (
+            <a
+              className="planner-sms"
+              href={`sms:${number}?${/iPhone|iPod|iPad/.test(navigator.userAgent) ? '&' : ''}body=START`}
+            >
+              <MessagesSquare /> <span>Text START to {number}</span> <ArrowUpRight />
+            </a>
+          )}
+          {!last && <p>Get a New York photo and an outing to match your mood.</p>}
+          <div role="log" aria-label="Your conversation" ref={log} tabIndex={last ? 0 : -1}>
+            {chat.map(({ request, answer }, i) => (
+              <div key={i}>
+                <p className="planner-mine">
+                  <span className="planner-author">You: </span>
+                  {request.label ?? request.message}
+                </p>
+                {answer && (
+                  <p className="planner-answer">
+                    <span className="planner-author">Yesternest: </span>
+                    {answer.photo && <PlanPhoto photo={answer.photo} />}
+                    {answer.reply}
+                  </p>
+                )}
+              </div>
+            ))}
+            {busy && <p>Waiting for a reply…</p>}
+          </div>
+          {failed && last && (
+            <div role="alert">
+              No reply came through. <button onClick={() => send(last.request)}>Retry</button>
+            </div>
+          )}
+          {!last && (
+            <div className="planner-prompts">
+              <button onClick={() => send({ message: 'Sunset in Brooklyn' })}>
+                <Sunset />
+                Sunset in Brooklyn
+                <ArrowUpRight />
+              </button>
+              <button onClick={() => send({ message: 'Somewhere quiet to read' })}>
+                <Trees />
+                Somewhere quiet to read
+                <ArrowUpRight />
+              </button>
+            </div>
+          )}
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (!draft.trim() || busy) return
+              void send({ message: draft.trim() })
+              setDraft('')
+            }}
+          >
+            <input
+              ref={input}
+              maxLength={1000}
+              aria-label="Message"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder={last ? 'Write a reply…' : 'Your message…'}
+              autoComplete="off"
+              enterKeyHint="send"
+            />
+            <button className="primary" type="submit" disabled={!draft.trim() || busy}>
+              Send
+              <ArrowUp />
+            </button>
+          </form>
+          <p className="planner-note">
+            {!number && (health === undefined ? 'Checking iMessage… ' : 'Browser only. ')}
+            Groups here are separate from iMessage.
+            {health?.ai && (
+              <span>Nebius AI receives planning requests, not your private journal.</span>
+            )}
+          </p>
+        </div>
+      </div>
+      <RecentRequests latest={last?.answer} />
+    </section>
+  )
+}
