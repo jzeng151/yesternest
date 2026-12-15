@@ -1,0 +1,64 @@
+.account {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 560;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.account svg {
+  width: 18px;
+}
+.notice {
+  position: fixed;
+  inset: 80px 4% auto auto;
+  max-width: min(420px, 92%);
+  padding: 14px 17px;
+  background: #fffef9;
+  border-radius: 15px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 8px #0002;
+}
+.view-foot .choices {
+  max-width: 100%;
+}
+.viewer .light {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.viewer .light svg {
+  flex-shrink: 0;
+}
+.sheet button.line {
+  min-height: 44px;
+}
+.card small {
+  gap: 6px;
+}
+.tools {
+  flex-shrink: 0;
+}
+@media (max-width: 1050px) {
+  .account {
+    width: 44px;
+  }
+  .account span {
+    display: none;
+  }
+  .tools {
+    gap: 4px;
+  }
+}
+@media (max-width: 380px) {
+  .account {
+    width: 32px;
+  }
+  .brand {
+    gap: 3px;
+  }
+  .tools {
+    gap: 1px;
+  }
+}

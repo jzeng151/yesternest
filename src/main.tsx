@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { api, updateDetails } from './api'
+import { useAccount } from './useAccount'
+import { AccountButton, SaveToAccount } from './Account'
 import { Camera, ImagePlus, BookOpen } from 'lucide-react'
 import {
   localDelete,
   localInsert,
   localList,
   localUpdate,
+  memoryMoves,
   photoMemory,
   nameOf,
   type Memory,
+  type View,
 } from './journal'
 import { useMedia, Sheet, message } from './ui'
 import '@fontsource-variable/dm-sans/index.css'
@@ -61,21 +66,25 @@ function Capture({ close, save }: { close: () => void; save: (m: Memory) => Prom
     </Sheet>
   )
 }
-function Card({ m }: { m: Memory }) {
+function Card({ m, account = false }: { m: View; account?: boolean }) {
   const src = useMedia(m.photo)
   return (
     <button
       className="card"
       aria-label={nameOf(m)}
-      onClick={() => (location.hash = '/memory/' + m.id)}
+      onClick={() => (location.hash = (account ? '/account/' : '/memory/') + m.id)}
     >
       <img src={src || undefined} alt="" />
       <strong>{nameOf(m)}</strong>
-      <small>{m.period}</small>
+      <small>
+        {m.period}
+        {account && ' · Account'}
+      </small>
     </button>
   )
 }
 function App() {
+  const { cloud, setCloud, ready, accountError, session, guardView, move, moving } = useAccount()
   const [route, go] = useState(location.hash),
     [items, set] = useState<Memory[]>([]),
     [hydrated, setHydrated] = useState(false),
@@ -84,13 +93,20 @@ function App() {
   useEffect(() => {
     const onRoute = () => go(location.hash)
     addEventListener('hashchange', onRoute)
+    const moves = memoryMoves()
+    moves.onmessage = ({ data: id }: MessageEvent<string>) => {
+      set((prev) => prev.filter((m) => m.id !== id))
+    }
     localList()
       .then((memories) => {
         set(memories)
         setHydrated(true)
       })
       .catch((e) => fail(message(e)))
-    return () => removeEventListener('hashchange', onRoute)
+    return () => {
+      moves.close()
+      removeEventListener('hashchange', onRoute)
+    }
   }, [])
   async function add(m: Memory) {
     await localInsert(m)
@@ -105,10 +121,16 @@ function App() {
   useEffect(() => {
     if (!story) remember(tab)
   }, [tab, story])
-  const journal = tab === 'journal' || tab === 'memory'
+  const accountMemory = cloud.memories.find((m) => route === '#/account/' + m.id)
+  const owner = cloud.username
+  const journal = tab === 'journal' || tab === 'memory' || tab === 'account'
   return (
     <>
-      {!story && !current && <Header tab={journal ? 'journal' : tab} add={() => toggle(true)} />}
+      {!story && !current && !accountMemory && (
+        <Header tab={journal ? 'journal' : tab} add={() => toggle(true)}>
+          {(ready || owner) && <AccountButton owner={owner} onChange={session} />}
+        </Header>
+      )}
       {current ? (
         <Viewer
           key={current.id}
@@ -116,14 +138,56 @@ function App() {
           back={() => (location.hash = '/journal')}
           edits={{
             save: async (next) => {
-              const updated = { ...current, ...next }
-              await localUpdate(updated)
+              const updated = await localUpdate(next)
               set((prev) => prev.map((m) => (m.id === updated.id ? updated : m)))
             },
             status: 'Saved in this browser only.',
+            locked: moving,
+            actions: ready && (
+              <SaveToAccount
+                key={owner}
+                owner={owner}
+                onChange={session}
+                busy={moving}
+                move={() =>
+                  move(current, () => {
+                    set((prev) => prev.filter((m) => m.id !== current.id))
+                    location.hash = '/account/' + current.id
+                  })
+                }
+              />
+            ),
             remove: async () => {
               await localDelete(current.id)
               set((p) => p.filter((m) => m.id !== current.id))
+              location.hash = '/journal'
+            },
+          }}
+        />
+      ) : accountMemory && owner ? (
+        <Viewer
+          key={'account-' + owner + '-' + accountMemory.id}
+          m={accountMemory}
+          back={() => (location.hash = '/journal')}
+          edits={{
+            status: 'Saved to your account.',
+            save: async (next) => {
+              const active = guardView()
+              await updateDetails(owner, next)
+              if (!active()) return
+              setCloud((prev) => ({
+                ...prev,
+                memories: prev.memories.map((m) => (m.id === next.id ? { ...m, ...next } : m)),
+              }))
+            },
+            remove: async () => {
+              const active = guardView()
+              await api('memories/' + accountMemory.id, 'DELETE', owner)
+              if (!active()) return
+              setCloud((prev) => ({
+                ...prev,
+                memories: prev.memories.filter((m) => m.id !== accountMemory.id),
+              }))
               location.hash = '/journal'
             },
           }}
@@ -134,21 +198,29 @@ function App() {
             <h1>My journal</h1>
           </div>
           {error && <p role="alert">{error}</p>}
-          {hydrated && !items.length && !error && (
-            <div className="empty">
-              <BookOpen />
-              <h2>Your journal is empty</h2>
-              <p>
-                Save a photo of a place you want to revisit.
-                <br />
-                Your memories stay in this browser.
-              </p>
-              <button className="primary" onClick={() => toggle(true)}>
-                Add your first photo
-              </button>
-            </div>
-          )}
+          {ready &&
+            hydrated &&
+            !items.length &&
+            !cloud.memories.length &&
+            !error &&
+            !accountError && (
+              <div className="empty">
+                <BookOpen />
+                <h2>Your journal is empty</h2>
+                <p>
+                  Save a photo of a place you want to revisit.
+                  <br />
+                  New memories stay in this browser until you save them to an account.
+                </p>
+                <button className="primary" onClick={() => toggle(true)}>
+                  Add your first photo
+                </button>
+              </div>
+            )}
           <div className="grid">
+            {cloud.memories.map((m) => (
+              <Card key={'account-' + m.id} m={m} account />
+            ))}
             {items.map((m) => (
               <Card key={m.id} m={m} />
             ))}
@@ -168,6 +240,11 @@ function App() {
           m={story}
           back={() => (location.hash = from === 'saved' ? '/saved' : '/')}
         />
+      )}
+      {accountError && (
+        <p className="notice" role="alert">
+          {accountError}
+        </p>
       )}
       {capture && <Capture close={() => toggle(false)} save={add} />}
     </>
