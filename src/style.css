@@ -1,0 +1,189 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #213b33;
+  background: #faf9f4;
+  font:
+    16px 'DM Sans Variable',
+    sans-serif;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+a {
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+header,
+.view-head,
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header,
+.wrap {
+  width: min(92%, 1400px);
+  margin: auto;
+}
+header {
+  height: 82px;
+}
+.brand,
+h1,
+h2,
+strong {
+  font:
+    520 2rem 'Newsreader Variable',
+    serif;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+h1 {
+  margin: 24px 0;
+}
+.primary,
+.icon,
+.pick,
+.view-head button {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 30px;
+}
+.primary,
+.pick {
+  background: #174b3c;
+  padding: 0 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: white;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+  gap: 26px;
+}
+.card {
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+.card strong {
+  font-size: 24px;
+  display: block;
+}
+.sheet-head h2 {
+  padding-top: 6px;
+}
+dialog {
+  border: 0;
+  border-radius: 20px;
+  padding: 0;
+  color: inherit;
+  background: #fffef9;
+  width: min(460px, 94%);
+  max-height: 90dvh;
+}
+dialog::backdrop {
+  background: #08191199;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.sheet {
+  padding: 26px;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pick {
+  position: relative;
+  cursor: pointer;
+}
+.pick input {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.pick:focus-within,
+:focus-visible {
+  outline: 3px solid #ce713b;
+  outline-offset: 4px;
+}
+p {
+  line-height: 1.55;
+}
+p.small {
+  font-size: 14px;
+  color: #53645d;
+}
+[role='alert'] {
+  color: #a53424;
+}
+.viewer {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0b1311;
+  color: white;
+}
+.viewer > img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.view-head {
+  position: absolute;
+  top: 20px;
+  left: 4%;
+  right: 4%;
+}
+.view-head button,
+.view-head span {
+  background: #101e1bd9;
+  color: white;
+}
+.view-head span {
+  border-radius: 24px;
+  padding: 10px;
+  font-size: 13px;
+}
+.viewer dialog {
+  color: #20382e;
+}
