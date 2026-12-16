@@ -93,6 +93,7 @@
   flex-wrap: wrap;
   gap: 7px;
 }
+.group-offer,
 .planner-prompts button,
 .planner-sms {
   display: inline-flex;
@@ -119,6 +120,12 @@
   color: #ae5329;
 }
 
+.group-offer {
+  margin-top: 8px;
+  align-self: flex-start;
+  scroll-margin-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+.group-offer:hover,
 .planner-prompts button:hover {
   background: #fffef9;
 }
@@ -140,7 +147,7 @@
   padding: 5px 5px 5px 16px;
   gap: 4px;
   margin-top: 15px;
-  scroll-margin-bottom: 90px;
+  scroll-margin-bottom: calc(90px + env(safe-area-inset-bottom));
 }
 .planner-chat form:focus-within {
   outline: 2px solid #316250;

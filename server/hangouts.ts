@@ -72,7 +72,7 @@ function details(story: string, starts: number) {
   return `Public meetup: ${nyc.format(starts)} NYC time. Meet ${start}.`
 }
 
-function parseCommand(message: string) {
+export function parseCommand(message: string) {
   const text = message
     .trim()
     .toUpperCase()

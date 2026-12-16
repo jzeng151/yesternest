@@ -17,7 +17,7 @@ import {
 } from './journal'
 import { useMedia, Sheet, message } from './ui'
 import '@fontsource-variable/dm-sans/index.css'
-import '@fontsource-variable/newsreader/index.css'
+import '@fontsource-variable/newsreader/standard.css'
 import './style.css'
 
 import { Viewer } from './Viewer'

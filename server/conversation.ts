@@ -1,11 +1,23 @@
 import { createHmac } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
+import { z } from 'zod'
 import { examples, type Story } from '../src/places.ts'
 import { plan } from './planner.ts'
-import { hangout } from './hangouts.ts'
+import { hangout, parseCommand } from './hangouts.ts'
 import { hints } from './hints.ts'
 
-export type Answer = { reply: string; photo?: string }
+export const messageInput = z.object({
+  message: z.string().trim().min(1).max(1000),
+  storyId: z
+    .string()
+    .regex(/^[a-z0-9-]{1,36}$/)
+    .optional(),
+  planKey: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
+})
+export type Answer = { reply: string; photo?: string; planKey?: string }
 type Turn = { input: string; reply: string; at: string }
 const welcome =
   'Welcome to Yesternest. What would you like to do in NYC? Try “A quiet Saturday by the water in Brooklyn” and I’ll send a photo and a plan. No need to share your address.'
@@ -32,6 +44,13 @@ export function conversation(
       .update(channel + ':' + value)
       .digest('hex')
   const ai = Boolean(env.NEBIUS_API_KEY && env.NEBIUS_MODEL)
+
+  // Tabs share the chat cookie, not the displayed plan. Compare the actual
+  // destination and time, which can change without changing the photograph.
+  const planKey = (actor: string, route: string, timing: string) =>
+    createHmac('sha256', key)
+      .update(JSON.stringify([actor, route, timing]))
+      .digest('hex')
 
   function turns() {
     return db.prepare('SELECT input,reply,at FROM turns ORDER BY rowid').all() as Turn[]
@@ -60,7 +79,12 @@ export function conversation(
     }
   }
 
-  async function respond(actor: string, message: string, selected?: string): Promise<Answer> {
+  async function respond(
+    actor: string,
+    message: string,
+    selected?: string,
+    expectedPlan?: string,
+  ): Promise<Answer> {
     const now = Date.now()
     db.prepare('DELETE FROM chats WHERE expires<=?').run(now)
     if (/^(?:start|hello|hi|hey)[!. ]*$/i.test(message)) {
@@ -73,10 +97,30 @@ export function conversation(
       { story: string; route: string; timing: string } | undefined
     // Group actions are explicit commands, never inferred by the model.
     if (!selected) {
+      const command = parseCommand(message)
+      const currentPlan =
+        command && previous && actor.startsWith('web:')
+          ? planKey(actor, previous.route, previous.timing)
+          : undefined
+      if (
+        expectedPlan &&
+        (command === 'GROUP' || command === 'JOIN' || command === 'CREATE') &&
+        expectedPlan !== currentPlan
+      ) {
+        return {
+          reply:
+            'This plan is no longer current. Ask for the outing again before checking for a group.',
+        }
+      }
       const group = atomic(() =>
         hangout(db, actor, message, previous?.route, new Date(now), previous?.timing),
       )
-      if (group) return record('Group request', 'Group details hidden', { reply: group })
+      // A tab can start with GROUP or STATUS, without seeing the original plan.
+      if (group)
+        return record('Group request', 'Group details hidden', {
+          reply: group,
+          planKey: currentPlan,
+        })
     }
     if (
       !selected &&
@@ -107,6 +151,7 @@ export function conversation(
     const answer = {
       reply: result.reply + '\n\nReply ANOTHER for a different plan or GROUP to find company.',
       photo: result.photo,
+      planKey: actor.startsWith('web:') ? planKey(actor, result.routeId, result.when) : undefined,
     }
     return record(
       selected ? 'Experience this' : 'NYC outing request',

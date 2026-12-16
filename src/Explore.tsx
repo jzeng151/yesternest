@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { catalog, tagKey } from './catalog'
 const PlaceMap = lazy(() => import('./MapView').then((m) => ({ default: m.PlaceMap })))
 import {
@@ -22,6 +22,7 @@ import {
 import { type Story, examples } from './places'
 import './explore.css'
 import { Planner } from './Planner'
+import { Rooftop } from './rooftop/Rooftop'
 export function Header({
   tab,
   add,
@@ -34,8 +35,7 @@ export function Header({
   return (
     <header>
       <a className="brand" href="#/">
-        <img src="/mark.svg" alt="" />
-        Yesternest
+        <img src="/twig/wordmark.svg" alt="Yesternest" width="574" height="100" />
       </a>
       <nav>
         {(
@@ -52,11 +52,11 @@ export function Header({
         ))}
       </nav>
       <div className="tools">
-        {children}
         <button className="primary" onClick={add}>
           <Plus />
           Capture
         </button>
+        {children}
       </div>
     </header>
   )
@@ -75,7 +75,7 @@ function Feature() {
     m = featured[slide]
   return (
     <section className="feature" aria-label="Featured memories">
-      <img alt="" src={m.photo} fetchPriority="high" />
+      <img alt="" src={m.photo} loading="lazy" />
       <div className="feature-copy" aria-live="polite">
         <div className="eyebrow">
           <span />
@@ -148,14 +148,51 @@ export function Explore({
   requested?: { id: string; title: string }
   onHandled: () => void
 }) {
+  const collection = useRef<HTMLHeadingElement>(null)
+  const planner = useRef<{ focus: () => void }>(null)
+  return (
+    <main hidden={hidden} className="explore">
+      {!savedOnly && (
+        <Rooftop
+          explore={() => {
+            collection.current?.focus({ preventScroll: true })
+            collection.current?.scrollIntoView({ block: 'start' })
+          }}
+          plan={() => planner.current?.focus()}
+        />
+      )}
+      <div className="wrap">
+        <Collection stories={stories} savedOnly={savedOnly} heading={collection} />
+        {!savedOnly && (
+          <Planner ref={planner} requested={requested} onHandled={onHandled}>
+            <Feature />
+          </Planner>
+        )}
+        <footer>
+          NYC collection ·{' '}
+          <a className="line" href="/photos/CREDITS.md" target="_blank" rel="noreferrer">
+            Photo credits
+          </a>
+        </footer>
+      </div>
+    </main>
+  )
+}
+
+function Collection({
+  stories,
+  savedOnly,
+  heading,
+}: {
+  stories: Story[]
+  savedOnly: boolean
+  heading: Ref<HTMLHeadingElement>
+}) {
   const [saved, store] = useState(() => bookmarks(stories)),
     [map, setMap] = useState(false),
     [tag, choose] = useState('All'),
     [search, find] = useState(''),
     [err, fail] = useState('')
-  useEffect(() => {
-    if (requested) setMap(false)
-  }, [requested])
   useEffect(() => {
     const sync = () => store(bookmarks(stories))
     addEventListener('storage', sync)
@@ -180,16 +217,15 @@ export function Explore({
         .every((word) => tagKey([m.title, m.place, ...m.tags].join(' ')).includes(word)),
   )
   return (
-    <main hidden={hidden} className="wrap explore">
-      {!savedOnly && (
-        <div hidden={map}>
-          <Planner requested={requested} onHandled={onHandled}>
-            <Feature />
-          </Planner>
-        </div>
-      )}
+    <>
       <div className="section-title">
-        <h1>{savedOnly ? 'Saved places' : 'Explore New York'}</h1>
+        {savedOnly ? (
+          <h1>Saved places</h1>
+        ) : (
+          <h2 ref={heading} tabIndex={-1}>
+            Explore New York
+          </h2>
+        )}
         <label className="search">
           <Search />
           <input
@@ -285,12 +321,6 @@ export function Explore({
           )}
         </div>
       )}
-      <footer>
-        NYC collection ·{' '}
-        <a className="line" href="/photos/CREDITS.md" target="_blank" rel="noreferrer">
-          Photo credits
-        </a>
-      </footer>
-    </main>
+    </>
   )
 }

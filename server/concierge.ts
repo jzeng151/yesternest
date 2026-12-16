@@ -4,21 +4,12 @@ import { parseCookie } from 'cookie'
 import express from 'express'
 import sharp from 'sharp'
 import { rateLimit } from 'express-rate-limit'
-import { z } from 'zod'
 import { examples } from '../src/places.ts'
 import { publishedStories } from './stories.ts'
-import { conversation, secondsInWeek } from './conversation.ts'
+import { conversation, messageInput, secondsInWeek } from './conversation.ts'
 import { configuredNumber, linq } from './linq.ts'
 import { textPhoto } from './textPhotos.ts'
 import { countSender } from './counter.ts'
-
-const input = z.object({
-  message: z.string().trim().min(1).max(1000),
-  storyId: z
-    .string()
-    .regex(/^[a-z0-9-]{1,36}$/)
-    .optional(),
-})
 
 export function concierge(db: DatabaseSync) {
   const api = express.Router()
@@ -78,7 +69,7 @@ export function concierge(db: DatabaseSync) {
       res.status(403).json({ error: 'Open the tester on Yesternest.' })
       return
     }
-    const { message, storyId } = input.parse(req.body)
+    const { message, storyId, planKey } = messageInput.parse(req.body)
     const existing = parseCookie(req.headers.cookie || '')[name]
     const token =
       existing && /^[a-f0-9]{64}$/.test(existing) ? existing : randomBytes(32).toString('hex')
@@ -90,7 +81,7 @@ export function concierge(db: DatabaseSync) {
       maxAge: secondsInWeek * 1000,
     })
     const actor = actorId('web', token)
-    res.json(await inOrder(actor, () => respond(actor, message, storyId)))
+    res.json(await inOrder(actor, () => respond(actor, message, storyId, planKey)))
   })
   api.use(
     '/linq',

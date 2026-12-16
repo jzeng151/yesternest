@@ -4,6 +4,8 @@ Turn a New York City photo memory into an outing by text. Send **START**, then t
 
 The browser tester and Linq direct messages use the same planner. The tester has its own group pool, separate from phone participants. On the site, open a public memory and choose **Experience this** to start with that particular visit. Your private journal is never a recommendation source.
 
+On Explore, **Find a group** takes you to the planner without sending a message. Choose an outing and select **Check for a group** to see an offer. You still need to confirm with **JOIN** or **CREATE**. Browser plans from `POST /api/brain` include an opaque `planKey`. The browser sends it back on follow-ups so a group request or confirmation can be rejected if another tab has changed the destination or time.
+
 ## Run locally
 
 Use Node 24.14 or later in the Node 24 line with npm.
