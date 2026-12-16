@@ -34,7 +34,9 @@ Open the printed loopback URL. The first visit needs no account or third-party k
 
 ## Cloudflare Workers deployment
 
-Use a clean checkout with Node 24 and `npm ci`. Run `npm run build:cloud` and `npm run test:cloud` to exercise the browser suite against a local Worker with isolated storage. Run `npx wrangler login` and `npm run deploy:cloud` to publish the built assets and Worker. Choose a unique Worker name in `cloud/wrangler.jsonc` if you are deploying a separate instance.
+Cloudflare Workers Builds automatically deploys `yesternest` on pushes to `main`, including merged pull requests. Preview builds are off. From the repository root, Cloudflare runs `npm run build:cloud` followed by `npx wrangler deploy -c cloud/wrangler.jsonc --keep-vars`. Check **Deployments** in the Worker dashboard for the build result and active version.
+
+To test locally, use a clean checkout with Node 24 and `npm ci`. Run `npm run build:cloud` and `npm run test:cloud` to exercise the browser suite against a local Worker with isolated storage. For a separate instance, choose a unique Worker name in `cloud/wrangler.jsonc` before running `npx wrangler login` and `npm run deploy:cloud`.
 
 Set each of `LINQ_PHONE_NUMBER`, `LINQ_API_KEY`, `LINQ_WEBHOOK_SECRET` and `PUBLIC_URL` with `npx wrangler secret put NAME -c cloud/wrangler.jsonc`. Use the HTTPS Worker origin for `PUBLIC_URL`. Check `/api/health`, `/api/linq/photos/river.jpg`, and the browser tester before changing the Linq subscription. Verify with a real incoming text after switching. Optional counter and model settings above also use Worker secrets.
 
