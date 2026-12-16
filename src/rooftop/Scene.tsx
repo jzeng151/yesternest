@@ -65,7 +65,7 @@ export function Scene() {
           <ellipse cx="168" cy="461" rx="88" ry="13" />
           <ellipse cx="934" cy="470" rx="152" ry="13" />
         </g>
-        <g fill="none" stroke="#58302b" strokeWidth="13">
+        <g className="stick" fill="none" stroke="#58302b" strokeWidth="13">
           <path d="M193 471L246 459 405 452 511 447 623 434 811 422 1001 405 M266 458L233 437 M840 418L885 399 M964 410L987 421" />
           <path
             d="M195 469L262 456 509 444 810 419 1000 402M843 414L882 398"
@@ -176,17 +176,13 @@ export function Scene() {
             </g>
           </g>
         </g>
-        <g className="twigarrive">
-          <g className="delivery">
-            <g fill="none" stroke="#532b29" strokeWidth="11.5">
-              <path d="M442 416L493 424 612 436 714 450 786 467 877 484 M496 424L468 401 M817 473L869 464" />
-              <path
-                d="M443 414L494 422 713 448 877 482 M816 472L862 463 M494 422L469 401"
-                stroke="#bf7e44"
-                strokeWidth="4.3"
-              />
-            </g>
-          </g>
+        <g className="stick" fill="none" stroke="#532b29" strokeWidth="11.5">
+          <path d="M442 416L493 424 612 436 714 450 786 467 877 484 M496 424L468 401 M817 473L869 464" />
+          <path
+            d="M443 414L494 422 713 448 877 482 M816 472L862 463 M494 422L469 401"
+            stroke="#bf7e44"
+            strokeWidth="4.3"
+          />
         </g>
         <g className="arrival">
           <g className="hello">
@@ -282,184 +278,160 @@ export function Scene() {
           </g>
         </g>
         <g transform="translate(202 459) rotate(-10) scale(.83)">
-          <g className="cup-rock">
-            <g id="twig-coffee" stroke="#2f2534" strokeWidth="4.5">
-              <g className="steam" fill="none" stroke="#fffdf2" strokeWidth="7" opacity=".87">
-                <path d="M-21 -170C-48 -196 8 -209 -13 -238" />
-                <path d="M7 -183C-10 -201 26 -205 16 -226" strokeWidth="5" />
-              </g>
-              <path d="M-69 -151L-50 -5Q-5 14 50 -5L69 -151Z" fill="url(#twig-enamel)" />
-              <path
-                d="M-63 -125Q-41 -116 63 -125 M-61 -103Q-25 -94 61 -103 M-51 -33Q-16 -25 51 -33 M-50 -13Q-14 -4 50 -13"
-                fill="none"
-                stroke="#fff7e7"
-                strokeWidth="3"
-              />
-              <path
-                transform="translate(-61 -120) scale(.927 .96)"
-                d="M1 0H132L130 14H3Z"
-                stroke="none"
-                fill="url(#twig-greek)"
-              />
-              <path
-                transform="translate(-49 -28) scale(.736 .92)"
-                d="M0 0H134L132 14H2Z"
-                stroke="none"
-                fill="url(#twig-greek)"
-              />
-              <path
-                d="M-67 -151L-49 -6Q-32 1 -20 1L-35 -149Z"
-                fill="#083656"
-                opacity=".19"
-                stroke="none"
-              />
-              <path
-                d="M-72 -141Q-2 -135 72 -141L75 -154 66 -158 61 -172Q-5 -181 -62 -172L-66 -158 -75 -154Z"
-                fill="#fff6e1"
-              />
-              <path
-                d="M-65 -157Q-5 -153 66 -158M-68 -146Q-4 -142 68 -146"
-                fill="none"
-                strokeWidth="2.8"
-                stroke="#6a5651"
-              />
-              <path d="M-35 -166L-14 -166" strokeWidth="5" />
-              <g
-                fill="#fff9e6"
-                stroke="none"
-                fontFamily="Georgia,serif"
-                fontWeight="bold"
-                textAnchor="middle"
-              >
-                <text y="-79" fontSize="16" textLength="75" lengthAdjust="spacingAndGlyphs">
-                  WE ARE
-                </text>
-                <text y="-60" fontSize="22" textLength="87" lengthAdjust="spacingAndGlyphs">
-                  HAPPY
-                </text>
-                <text y="-43" fontSize="12" textLength="85" lengthAdjust="spacingAndGlyphs">
-                  TO SERVE YOU
-                </text>
-              </g>
+          <g id="twig-coffee" stroke="#2f2534" strokeWidth="4.5">
+            <g className="steam" fill="none" stroke="#fffdf2" strokeWidth="7" opacity=".87">
+              <path d="M-21 -170C-48 -196 8 -209 -13 -238" />
+              <path d="M7 -183C-10 -201 26 -205 16 -226" strokeWidth="5" />
+            </g>
+            <path d="M-69 -151L-50 -5Q-5 14 50 -5L69 -151Z" fill="url(#twig-enamel)" />
+            <path
+              d="M-63 -125Q-41 -116 63 -125 M-61 -103Q-25 -94 61 -103 M-51 -33Q-16 -25 51 -33 M-50 -13Q-14 -4 50 -13"
+              fill="none"
+              stroke="#fff7e7"
+              strokeWidth="3"
+            />
+            <path
+              transform="translate(-61 -120) scale(.927 .96)"
+              d="M1 0H132L130 14H3Z"
+              stroke="none"
+              fill="url(#twig-greek)"
+            />
+            <path
+              transform="translate(-49 -28) scale(.736 .92)"
+              d="M0 0H134L132 14H2Z"
+              stroke="none"
+              fill="url(#twig-greek)"
+            />
+            <path
+              d="M-67 -151L-49 -6Q-32 1 -20 1L-35 -149Z"
+              fill="#083656"
+              opacity=".19"
+              stroke="none"
+            />
+            <path
+              d="M-72 -141Q-2 -135 72 -141L75 -154 66 -158 61 -172Q-5 -181 -62 -172L-66 -158 -75 -154Z"
+              fill="#fff6e1"
+            />
+            <path
+              d="M-65 -157Q-5 -153 66 -158M-68 -146Q-4 -142 68 -146"
+              fill="none"
+              strokeWidth="2.8"
+              stroke="#6a5651"
+            />
+            <path d="M-35 -166L-14 -166" strokeWidth="5" />
+            <g
+              fill="#fff9e6"
+              stroke="none"
+              fontFamily="Georgia,serif"
+              fontWeight="bold"
+              textAnchor="middle"
+            >
+              <text y="-79" fontSize="16" textLength="75" lengthAdjust="spacingAndGlyphs">
+                WE ARE
+              </text>
+              <text y="-60" fontSize="22" textLength="87" lengthAdjust="spacingAndGlyphs">
+                HAPPY
+              </text>
+              <text y="-43" fontSize="12" textLength="85" lengthAdjust="spacingAndGlyphs">
+                TO SERVE YOU
+              </text>
             </g>
           </g>
         </g>
         <g transform="translate(852 420) rotate(5) scale(.91)">
-          <g className="stub">
-            <g id="twig-coney" stroke="#432138" strokeWidth="4">
-              <path d="M4 3H225V29C205 28 205 54 225 53V80H4V53C22 53 22 29 4 29Z" fill="#ec765f" />
-              <path d="M15 12H177V70H15V54M15 28V12" fill="#ffb394" strokeWidth="2" />
-              <path d="M188 4V80" strokeWidth="2.75" strokeDasharray="4 6" />
-              <g strokeWidth="2.3" fill="none">
-                <circle cx="46" cy="36" r="19" />
-                <path d="M32 65 46 34 60 65M46 17v21m-16-12 32 20m0-20L30 46M26 65H66" />
-              </g>
-              <g fill="#472135" stroke="none">
-                <circle cx="46" cy="18" r="3" />
-                <circle cx="63" cy="26" r="3" />
-                <circle cx="63" cy="46" r="3" />
-                <circle cx="29" cy="26" r="3" />
-                <circle cx="29" cy="46" r="3" />
-                <g textAnchor="middle" fontFamily="Arial,sans-serif" fontWeight="900">
-                  <text
-                    x="121"
-                    y="39"
-                    fontSize="24"
-                    textLength="91"
-                    lengthAdjust="spacingAndGlyphs"
-                  >
-                    CONEY
-                  </text>
-                  <text
-                    x="121"
-                    y="62"
-                    fontSize="23"
-                    textLength="91"
-                    lengthAdjust="spacingAndGlyphs"
-                  >
-                    ISLAND
-                  </text>
-                  <text
-                    transform="translate(204 41) rotate(-90)"
-                    fontSize="11"
-                    textLength="59"
-                    lengthAdjust="spacingAndGlyphs"
-                  >
-                    ADMIT 1
-                  </text>
-                </g>
+          <g id="twig-coney" stroke="#432138" strokeWidth="4">
+            <path d="M4 3H225V29C205 28 205 54 225 53V80H4V53C22 53 22 29 4 29Z" fill="#ec765f" />
+            <path d="M15 12H177V70H15V54M15 28V12" fill="#ffb394" strokeWidth="2" />
+            <path d="M188 4V80" strokeWidth="2.75" strokeDasharray="4 6" />
+            <g strokeWidth="2.3" fill="none">
+              <circle cx="46" cy="36" r="19" />
+              <path d="M32 65 46 34 60 65M46 17v21m-16-12 32 20m0-20L30 46M26 65H66" />
+            </g>
+            <g fill="#472135" stroke="none">
+              <circle cx="46" cy="18" r="3" />
+              <circle cx="63" cy="26" r="3" />
+              <circle cx="63" cy="46" r="3" />
+              <circle cx="29" cy="26" r="3" />
+              <circle cx="29" cy="46" r="3" />
+              <g textAnchor="middle" fontFamily="Arial,sans-serif" fontWeight="900">
+                <text x="121" y="39" fontSize="24" textLength="91" lengthAdjust="spacingAndGlyphs">
+                  CONEY
+                </text>
+                <text x="121" y="62" fontSize="23" textLength="91" lengthAdjust="spacingAndGlyphs">
+                  ISLAND
+                </text>
+                <text
+                  transform="translate(204 41) rotate(-90)"
+                  fontSize="11"
+                  textLength="59"
+                  lengthAdjust="spacingAndGlyphs"
+                >
+                  ADMIT 1
+                </text>
               </g>
             </g>
           </g>
         </g>
         <g transform="translate(228 398) rotate(-9) scale(.87)">
-          <g className="breeze">
-            <g id="twig-farecard" stroke="#302537" strokeWidth="4.5">
+          <g id="twig-farecard" stroke="#302537" strokeWidth="4.5">
+            <path
+              d="M5 12Q4 4 14 4H193Q201 4 201 12V116Q201 125 193 125H13Q5 125 5 116V42L13 33 5 23Z"
+              fill="#ffcf35"
+            />
+            <g clipPath="url(#twig-paperclip)" stroke="none">
+              <path d="M3 13H204V38H3Z" fill="#272539" />
+              <path d="M15 25H53M68 25H161" stroke="#786567" strokeWidth="2.4" opacity=".6" />
+              <path d="M6 98H202V127H6Z" fill="#f5a613" />
+              <path d="M44 106h146" stroke="#ffe55b" strokeWidth="2.7" />
               <path
-                d="M5 12Q4 4 14 4H193Q201 4 201 12V116Q201 125 193 125H13Q5 125 5 116V42L13 33 5 23Z"
-                fill="#ffcf35"
+                d="M188 40l-45 66h21l33-54V41M30 39 6 83v21l37-65Z"
+                fill="#fff09a"
+                opacity=".72"
               />
-              <g clipPath="url(#twig-paperclip)" stroke="none">
-                <path d="M3 13H204V38H3Z" fill="#272539" />
-                <path d="M15 25H53M68 25H161" stroke="#786567" strokeWidth="2.4" opacity=".6" />
-                <path d="M6 98H202V127H6Z" fill="#f5a613" />
-                <path d="M44 106h146" stroke="#ffe55b" strokeWidth="2.7" />
-                <path
-                  d="M188 40l-45 66h21l33-54V41M30 39 6 83v21l37-65Z"
-                  fill="#fff09a"
-                  opacity=".72"
-                />
-                <g className="shine">
-                  <path d="M39 6L-20 121H-50L8 6Z M63 6L4 121H-7L52 6Z" fill="#fff" opacity=".54" />
-                </g>
-                <path d="M12 107l10-8v5h18v7H22v5Z" fill="#24283c" />
-                <text
-                  x="105"
-                  y="86"
-                  fill="#0a588f"
-                  fontFamily="Arial,sans-serif"
-                  fontSize="40"
-                  fontWeight="1000"
-                  fontStyle="italic"
-                  textLength="176"
-                  lengthAdjust="spacingAndGlyphs"
-                  textAnchor="middle"
-                  stroke="#0a588f"
-                  strokeWidth="1.3"
-                >
-                  MetroCard
-                </text>
+              <g className="shine">
+                <path d="M39 6L-20 121H-50L8 6Z M63 6L4 121H-7L52 6Z" fill="#fff" opacity=".54" />
               </g>
+              <path d="M12 107l10-8v5h18v7H22v5Z" fill="#24283c" />
+              <text
+                x="105"
+                y="86"
+                fill="#0a588f"
+                fontFamily="Arial,sans-serif"
+                fontSize="40"
+                fontWeight="1000"
+                fontStyle="italic"
+                textLength="176"
+                lengthAdjust="spacingAndGlyphs"
+                textAnchor="middle"
+                stroke="#0a588f"
+                strokeWidth="1.3"
+              >
+                MetroCard
+              </text>
             </g>
           </g>
         </g>
-        <g className="token-shadow">
-          <ellipse cx="700" cy="499" rx="49" ry="8" fill="#773530" opacity=".4" />
-        </g>
-        <g className="roll">
-          <g transform="translate(700 459) scale(.87)">
-            <g className="spin">
-              <g id="twig-token" stroke="#462630" strokeWidth="4.3">
-                <circle r="46" cy="2" fill="#bc7539" />
-                <circle r="44" cy="-2" fill="url(#twig-brass)" />
-                <circle
-                  r="37"
-                  cy="-2"
-                  fill="none"
-                  stroke="#ae672c"
-                  strokeWidth="2"
-                  strokeDasharray="1 5"
-                />
-                <circle r="29" cy="-2" fill="#ffd46d" strokeWidth="2.8" stroke="#b37132" />
-                <path d="M-18 -17H-7L0 -6 8 -17H19L5 1V17H-5V1Z" fill="#513531" strokeWidth="1.8" />
-                <path
-                  d="M-31 -21Q-21 -35 -11 -36 M12 32L23 26"
-                  stroke="#fff2a8"
-                  strokeWidth="4.2"
-                  fill="none"
-                />
-              </g>
-            </g>
+        <ellipse cx="700" cy="499" rx="49" ry="8" fill="#773530" opacity=".4" />
+        <g transform="translate(700 459) scale(.87)">
+          <g id="twig-token" stroke="#462630" strokeWidth="4.3">
+            <circle r="46" cy="2" fill="#bc7539" />
+            <circle r="44" cy="-2" fill="url(#twig-brass)" />
+            <circle
+              r="37"
+              cy="-2"
+              fill="none"
+              stroke="#ae672c"
+              strokeWidth="2"
+              strokeDasharray="1 5"
+            />
+            <circle r="29" cy="-2" fill="#ffd46d" strokeWidth="2.8" stroke="#b37132" />
+            <path d="M-18 -17H-7L0 -6 8 -17H19L5 1V17H-5V1Z" fill="#513531" strokeWidth="1.8" />
+            <path
+              d="M-31 -21Q-21 -35 -11 -36 M12 32L23 26"
+              stroke="#fff2a8"
+              strokeWidth="4.2"
+              fill="none"
+            />
           </g>
         </g>
         <g transform="translate(63 7) scale(1.34)">
