@@ -83,6 +83,16 @@ test('reduced motion starts with the finished scene and no player', async ({ pag
   await expect(rooftop.getByRole('img', { name: /Twig and a friend/ })).toBeVisible()
   await expect(rooftop.getByRole('button')).toHaveCount(2)
   expect(await rooftop.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0)
+  const souvenirs = await rooftop.evaluate((el) =>
+    ['#twig-farecard > path', '#twig-token', '#twig-coney'].map((selector) => {
+      const { width, height } = el.querySelector(selector)!.getBoundingClientRect()
+      return height / width
+    }),
+  )
+  // Even on a phone the foreshortened objects should read as lying on the ground.
+  expect(souvenirs[0]).toBeLessThan(0.4)
+  expect(souvenirs[1]).toBeLessThan(0.55)
+  expect(souvenirs[2]).toBeLessThan(0.3)
 })
 
 test('the intro pauses for Capture and the phone feed without starting over', async ({ page }) => {
@@ -103,4 +113,34 @@ test('the intro pauses for Capture and the phone feed without starting over', as
   const pausedAt = await time()
   await page.evaluate(() => window.scrollTo(0, 0))
   await expect.poll(time).toBeGreaterThan(pausedAt)
+})
+
+test('the arriving pigeon calls out from its beak and Twig answers', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const scene = page.getByRole('img', { name: /Twig and a friend/ })
+  const calls = await scene.evaluate((svg) => {
+    const tracks = svg.getAnimations({ subtree: true })
+    const sample = (time: number) => {
+      for (const track of tracks) {
+        track.pause()
+        track.currentTime = time
+      }
+      const marks = Array.from(svg.querySelectorAll('.coo')).find(
+        (el) => Number(getComputedStyle(el).opacity) > 0,
+      )
+      if (!marks) return null
+      const box = marks.getBoundingClientRect()
+      const guest = svg.querySelector('.arrival .beak path')!.getBoundingClientRect()
+      const twig = svg.querySelector('.scoot .beak path')!.getBoundingClientRect()
+      return { fromGuest: guest.left - box.right, fromTwig: box.left - twig.right }
+    }
+    return [sample(2850), sample(3150), sample(3750), sample(4050), sample(4999)]
+  })
+  const [hello, outgoing, answer, reply, end] = calls
+  expect(hello?.fromGuest).toBeGreaterThan(0)
+  expect(outgoing?.fromGuest).toBeGreaterThan(hello!.fromGuest)
+  expect(answer?.fromTwig).toBeGreaterThan(0)
+  expect(reply?.fromTwig).toBeGreaterThan(answer!.fromTwig)
+  expect(end).toBeNull()
 })

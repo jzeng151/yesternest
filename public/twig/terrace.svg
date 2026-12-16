@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 250" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="tile" x2="0" y2="1">
+      <stop stop-color="#d88863"/>
+      <stop offset=".19" stop-color="#eeb17b"/>
+      <stop offset=".56" stop-color="#ffdb9d"/>
+      <stop offset="1" stop-color="#f6c78b"/>
+    </linearGradient>
+    <pattern id="brick" width="228" height="56" patternUnits="userSpaceOnUse">
+      <path fill="#bc6956" d="M0 0h228v56H0z"/>
+      <path fill="#e2956f" d="M0 0h112v25H0zm116 0h112v25H116zM0 29h55v25H0zm59 0h111v25H59zm115 0h54v25h-54z"/>
+      <path fill="#ce795e" d="M0 2h112v21H0zm60 29h110v22H60z"/>
+      <path d="M6 3h78m-9 29h44M182 32h29M124 3h42" fill="none" stroke="#ffbf89" stroke-width="2" opacity=".53"/>
+    </pattern>
+    <pattern id="flecks" width="313" height="94" patternUnits="userSpaceOnUse">
+      <g stroke-linecap="round" fill="none">
+        <path d="M21 10l8 -1m44 62 3 0m27 -47 1 0m28 17 24 -1m38 36h9m65 -40h4m22 26h2M214 9h5" stroke="#a46647" stroke-width="2" opacity=".4"/>
+        <path d="M13 49l41 -1m74 18h6m-33 -39h9m141 44h18m-34 -9h6M157 13h19m92 26h3" stroke="#fff5c2" stroke-width="3" opacity=".55"/>
+      </g>
+    </pattern>
+  </defs>
+  <!-- Low garden wall behind the birds. Paving continues all the way to the camera. -->
+  <path fill="url(#brick)" stroke="#60393d" stroke-width="3" d="M-4 18h1928v65H-4z"/>
+  <path fill="#783d40" opacity=".55" d="M0 17h1920v13H0z"/>
+  <path fill="#f8bf84" stroke="#54333a" stroke-width="3" d="M-5 6Q500 4 970 6T1925 5V21H-5Z"/>
+  <path d="M0 10h1920" stroke="#ffe3ab" stroke-width="6"/>
+  <path d="M-4 80h1928v180H-4z" fill="url(#tile)"/>
+  <g fill="none" stroke-linejoin="round">
+    <path d="M0 80h1920M0 142h1920M0 228h1920M191 80 60 142M499 80 421 142M806 80 780 142M1114 80l26 62M1421 80l78 62M1729 80l131 62M240 142 100 228M600 142l-70 86m430-86v86m360-86 70 86m290-86 140 86M315 228l-38 25M745 228l-13 25m443-25 13 25m417-25 38 25" stroke="#a45840" stroke-width="3" opacity=".42"/>
+    <path d="M0 145h1920M0 231h1920M496 80 417 142M1117 80l27 62M1732 80l132 62M597 145l-69 83m795-83 69 83M1684 145l140 83" stroke="#fff0b9" stroke-width="3" opacity=".66"/>
+    <path d="M0 80h1920" stroke="#713a38" stroke-width="4"/>
+  </g>
+  <path fill="url(#flecks)" d="M0 84h1920v166H0z"/>
+</svg>

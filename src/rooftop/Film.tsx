@@ -34,7 +34,7 @@ export function Film() {
       update()
     })
 
-    // A few pixels of the ledge can remain visible above the feed on phones.
+    // A sliver of the terrace can remain visible above the feed on phones.
     const threshold = 0.2
     const observer = new IntersectionObserver(
       ([entry]) => {
