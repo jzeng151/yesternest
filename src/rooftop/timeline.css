@@ -1,66 +1,21 @@
-.rolling {
-  --time: 10s;
-}
-.rolling.running {
+.film.running {
   --play-state: running;
 }
-
-@keyframes twig-progress {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+body:has(dialog[open]) .film {
+  --play-state: paused;
 }
 
-/* Animation is one continuous take. The final composition lives in the SVG, including when motion is off. */
-.rolling .progress,
-.rolling .movie-name > *,
+/* The arrival and greeting run once. The SVG itself is the still composition. */
 .rolling .perch *,
 .rolling .gulls,
 .rolling .dawn,
 .rolling .city,
 .rolling .sunset,
 .rolling .lights {
-  animation-duration: var(--time);
+  animation-duration: 5s;
   animation-timing-function: ease-in-out;
   animation-fill-mode: backwards;
   animation-play-state: var(--play-state, paused);
-}
-.rolling .progress {
-  animation-name: twig-progress;
-  animation-timing-function: linear;
-}
-.rolling .movie-name > * {
-  animation-name: twig-billing;
-  animation-timing-function: ease-out;
-}
-.rolling .movie-name span + span {
-  animation-name: twig-answer;
-}
-@keyframes twig-billing {
-  0% {
-    transform: translateY(8px);
-    opacity: 0.2;
-  }
-  8%,
-  100% {
-    transform: none;
-    opacity: 1;
-  }
-}
-@keyframes twig-answer {
-  0%,
-  5% {
-    transform: translateY(8px);
-    opacity: 0.05;
-  }
-  14%,
-  100% {
-    transform: none;
-    opacity: 1;
-  }
 }
 .rolling .scoot,
 .rolling .home-shadow {
@@ -70,8 +25,8 @@
   transform-origin: 390px 439px;
   animation-name: twig-inspect;
 }
-.rolling .arrival,
-.rolling .twigarrive {
+.rolling .arrival {
+  transform-origin: 787px 433px;
   animation-name: twig-arrival;
 }
 .rolling .rider-shadow {
@@ -81,12 +36,10 @@
   transform-origin: 787px 433px;
   animation-name: twig-hello;
 }
-.rolling .delivery {
-  transform-origin: 714px 450px;
-  animation-name: twig-deliver;
+.perch .eye {
+  transform-origin: 287px 49px;
 }
 .rolling .eye {
-  transform-origin: 287px 49px;
   animation-name: twig-blink;
 }
 .rolling .arrival .eye {
@@ -107,43 +60,21 @@
   transform-origin: 102px 223px;
   animation-name: twig-wag;
 }
-.rolling .love {
-  transform-origin: 399px 125px;
-  animation-name: twig-heart;
-}
-.rolling .cup-rock {
-  transform-origin: 0 0;
-  animation-name: twig-rock;
-}
 .rolling .steam {
   animation-name: twig-steam;
 }
-.rolling .breeze {
-  transform-origin: 96px 67px;
-  animation-name: twig-card;
-}
 .rolling .shine {
   animation-name: twig-glint;
-}
-.rolling .stub {
-  transform-origin: 5px 60px;
-  animation-name: twig-ticket;
-}
-.rolling .roll,
-.rolling .token-shadow {
-  animation-name: twig-roll;
-}
-.rolling .spin {
-  transform-origin: 0 0;
-  animation-name: twig-spin;
 }
 .rolling .sparkle {
   animation-name: twig-flash;
   transform-origin: 576px 408px;
 }
-.rolling .coo {
+.rolling .arrival .coo {
   animation-name: twig-coo;
-  transform-origin: 725px 182px;
+}
+.rolling .scoot .coo {
+  animation-name: twig-reply;
 }
 .rolling .city {
   animation-name: twig-glide-city;
@@ -163,390 +94,226 @@
   animation-name: twig-light-up;
 }
 
-@keyframes twig-inspect {
-  0%,
-  6%,
-  16%,
-  22%,
-  33%,
-  38%,
-  47%,
-  55%,
-  64%,
-  75%,
-  83%,
-  91%,
-  100% {
-    transform: none;
-  }
-  9% {
-    transform: scale(1.025, 0.95) rotate(-1deg);
-  }
-  12% {
-    transform: scale(0.986, 1.036) rotate(-0.7deg);
-  }
-  26%,
-  29% {
-    transform: rotate(8deg) scale(1.02, 0.93);
-  }
-  41% {
-    transform: rotate(-4deg) scale(0.97, 1.04);
-  }
-  59% {
-    transform: rotate(-2deg) scale(0.97, 1.05);
-  }
-  70%,
-  72% {
-    transform: rotate(5deg) scale(1.03, 0.93);
-  }
-  77% {
-    transform: scale(1.05, 0.92);
-  }
-  81% {
-    transform: scale(0.97, 1.075);
-  }
-  88% {
-    transform: rotate(3deg);
-  }
-  95% {
-    transform: scale(0.99, 1.02);
-  }
-}
+/* Twig makes room as the second bird glides in, lands and hops closer. */
 @keyframes twig-scoot {
   0%,
-  38% {
-    transform: translate(220px, 0);
+  8% {
+    transform: translateX(195px);
   }
-  42% {
-    transform: translate(166px, -23px);
+  13% {
+    transform: translate(145px, -24px);
   }
-  45% {
-    transform: translate(110px, 0);
+  18% {
+    transform: translateX(90px);
   }
-  48% {
-    transform: translate(57px, -19px);
+  23% {
+    transform: translate(42px, -15px);
   }
-  51%,
+  28%,
   100% {
     transform: none;
   }
 }
 @keyframes twig-arrival {
-  0%,
-  35% {
-    transform: translate(1680px, -185px);
-  }
-  41% {
-    transform: translate(920px, -149px);
+  0% {
+    transform: translate(535px, -115px) rotate(7deg);
+    opacity: 0;
     animation-timing-function: ease-out;
   }
-  47% {
-    transform: translate(480px, -14px);
+  7% {
+    opacity: 1;
   }
-  48% {
-    transform: translate(420px, 0);
+  25% {
+    transform: translateX(160px);
   }
-  51% {
-    transform: translate(345px, -36px);
+  30% {
+    transform: translate(115px, -30px) rotate(3deg);
   }
-  54% {
-    transform: translate(260px, 0);
+  35% {
+    transform: translateX(70px);
   }
-  57% {
-    transform: translate(187px, -28px);
+  40% {
+    transform: translate(32px, -16px);
   }
-  60% {
-    transform: translate(114px, 0);
-  }
-  63% {
-    transform: translate(53px, -18px);
-  }
-  66%,
+  45%,
   100% {
     transform: none;
   }
 }
 @keyframes twig-shadow {
-  0%,
-  41% {
-    transform: translateX(920px);
+  0% {
+    transform: translateX(535px);
     opacity: 0;
+    animation-timing-function: ease-out;
   }
-  47% {
-    transform: translateX(480px);
-    opacity: 0.75;
-  }
-  48% {
-    transform: translateX(420px);
+  25% {
+    transform: translateX(160px);
     opacity: 1;
   }
-  51% {
-    transform: translateX(345px);
-    opacity: 0.63;
+  30% {
+    transform: translateX(115px);
+    opacity: 0.65;
   }
-  54% {
-    transform: translateX(260px);
+  35% {
+    transform: translateX(70px);
     opacity: 1;
   }
-  57% {
-    transform: translateX(187px);
-    opacity: 0.7;
+  40% {
+    transform: translateX(32px);
+    opacity: 0.8;
   }
-  60% {
-    transform: translateX(114px);
-    opacity: 1;
-  }
-  63% {
-    transform: translateX(53px);
-    opacity: 0.82;
-  }
-  66%,
+  45%,
   100% {
     transform: none;
     opacity: 1;
+  }
+}
+@keyframes twig-inspect {
+  5%,
+  19%,
+  30%,
+  47%,
+  61%,
+  78%,
+  94% {
+    transform: none;
+  }
+  10% {
+    transform: rotate(-4deg) scale(0.97, 1.04);
+  }
+  27% {
+    transform: scale(1.035, 0.945);
+  }
+  55% {
+    transform: rotate(5deg) scale(1.02, 0.95);
+  }
+  68% {
+    transform: scale(0.97, 1.055);
+  }
+  86% {
+    transform: rotate(3deg);
   }
 }
 @keyframes twig-hello {
-  0%,
-  75%,
-  86%,
-  92%,
-  100% {
+  22%,
+  30%,
+  40%,
+  50%,
+  65%,
+  79%,
+  95% {
     transform: none;
   }
-  77% {
+  26%,
+  46% {
     transform: scale(1.045, 0.93);
   }
-  81% {
-    transform: scale(0.97, 1.058);
+  58% {
+    transform: rotate(-6deg) scale(1.02, 0.95);
   }
-  89% {
+  70% {
+    transform: scale(0.97, 1.055);
+  }
+  87% {
     transform: rotate(-3deg);
-  }
-  95% {
-    transform: scale(1.01, 0.99);
-  }
-}
-@keyframes twig-deliver {
-  0%,
-  68% {
-    transform: translate(-54px, -257px) rotate(-2deg) scaleX(0.44);
-  }
-  72% {
-    transform: translateY(5px) rotate(1deg);
-  }
-  74% {
-    transform: translateY(-15px) rotate(-2deg);
-  }
-  76%,
-  100% {
-    transform: none;
   }
 }
 @keyframes twig-blink {
-  0%,
-  3%,
-  5%,
-  21%,
-  23%,
-  36%,
-  38%,
-  59%,
-  61%,
-  76%,
-  78%,
-  93%,
-  95%,
-  100% {
+  16%,
+  20%,
+  53%,
+  57%,
+  85%,
+  89% {
     transform: none;
   }
-  4%,
-  22%,
-  37%,
-  60%,
-  77%,
-  94% {
+  18%,
+  55%,
+  87% {
     transform: scaleY(0.04);
   }
 }
 @keyframes twig-wink {
-  0%,
-  47%,
-  49%,
+  24%,
+  28%,
+  60%,
   65%,
-  67%,
-  76%,
-  78%,
-  90%,
-  92%,
-  100% {
+  81%,
+  85% {
     transform: none;
   }
-  48%,
-  66%,
-  77%,
-  91% {
+  26%,
+  62%,
+  83% {
     transform: scaleY(0.05);
   }
 }
 @keyframes twig-track {
-  0%,
-  33%,
-  100% {
-    transform: none;
-  }
-  8% {
-    transform: translate(-4px, -4px);
-  }
-  17% {
-    transform: translate(-6px, 3px);
-  }
-  22% {
-    transform: translate(5px, 2px);
-  }
-  29% {
-    transform: translate(-4px, 6px);
-  }
-  39%,
-  50% {
+  5%,
+  14% {
     transform: translate(4px, -3px);
   }
-  67%,
-  74% {
-    transform: translate(1px, 5px);
+  30%,
+  52% {
+    transform: none;
   }
-  85% {
-    transform: translate(3px, -4px);
+  61%,
+  70% {
+    transform: translate(1px, -4px);
+  }
+  78% {
+    transform: none;
   }
 }
 @keyframes twig-flutter {
-  0%,
   8%,
-  15%,
-  39%,
-  51%,
-  77%,
-  86%,
-  100% {
+  17%,
+  27%,
+  62%,
+  76% {
     transform: none;
   }
-  10%,
   13%,
-  41%,
-  48%,
-  79%,
-  83% {
-    transform: rotate(16deg);
-  }
-  11.5%,
-  44%,
-  81%,
-  85% {
-    transform: rotate(-3deg);
+  22%,
+  69% {
+    transform: rotate(15deg);
   }
 }
 @keyframes twig-flap {
   0%,
+  8%,
+  16%,
+  24%,
   35%,
-  49%,
-  51%,
-  61%,
-  78%,
-  86%,
-  100% {
+  45%,
+  67%,
+  78% {
     transform: none;
   }
-  39%,
-  42%,
-  45%,
-  48% {
-    transform: rotate(36deg);
+  4%,
+  12%,
+  20% {
+    transform: rotate(38deg);
   }
-  40.5%,
-  43.5%,
-  46.5% {
-    transform: rotate(-5deg);
-  }
-  53%,
-  57%,
-  80%,
-  84% {
+  30%,
+  40%,
+  73% {
     transform: rotate(14deg);
-  }
-  55%,
-  82% {
-    transform: rotate(-2deg);
   }
 }
 @keyframes twig-wag {
-  0%,
-  16%,
-  22%,
-  42%,
-  48%,
-  68%,
-  74%,
-  87%,
-  92%,
-  100% {
+  24%,
+  34%,
+  52%,
+  66%,
+  80%,
+  94% {
     transform: none;
   }
-  18%,
-  44%,
-  70%,
-  89% {
-    transform: rotate(12deg);
-  }
-  20%,
-  46%,
-  72%,
-  91% {
-    transform: rotate(-5deg);
-  }
-}
-@keyframes twig-heart {
-  0%,
-  79% {
-    transform: scale(0);
-    opacity: 0;
-  }
-  80% {
-    opacity: 1;
-  }
-  84% {
-    transform: scale(1.3) rotate(-10deg);
-  }
+  29%,
+  59%,
   87% {
-    transform: scale(0.93) rotate(5deg);
-  }
-  91% {
-    transform: scale(1.09) rotate(-3deg);
-  }
-  95%,
-  100% {
-    transform: none;
-  }
-}
-@keyframes twig-rock {
-  0%,
-  11%,
-  19%,
-  71%,
-  79%,
-  100% {
-    transform: none;
-  }
-  13%,
-  73% {
-    transform: rotate(-7deg);
-  }
-  15%,
-  75% {
-    transform: rotate(5deg);
-  }
-  17%,
-  77% {
-    transform: rotate(-1deg);
+    transform: rotate(10deg);
   }
 }
 @keyframes twig-steam {
@@ -576,53 +343,6 @@
     transform: translate(-2px, -6px);
   }
 }
-@keyframes twig-ticket {
-  0%,
-  4%,
-  11%,
-  50%,
-  56%,
-  72%,
-  80%,
-  100% {
-    transform: none;
-  }
-  6%,
-  53%,
-  74% {
-    transform: skewX(5deg) rotate(-6deg);
-  }
-  9%,
-  55%,
-  77% {
-    transform: rotate(2deg);
-  }
-}
-@keyframes twig-card {
-  0% {
-    transform: translate(-1860px, -600px) rotate(-90deg);
-    animation-timing-function: ease-out;
-  }
-  5% {
-    transform: translate(-445px, -350px) rotate(14deg);
-  }
-  9% {
-    transform: translate(-162px, -415px) rotate(-14deg);
-  }
-  13% {
-    transform: translate(58px, -173px) rotate(32deg);
-  }
-  16% {
-    transform: translate(21px, 1px) rotate(4deg);
-  }
-  18% {
-    transform: translate(12px, -23px) rotate(-6deg);
-  }
-  20%,
-  100% {
-    transform: none;
-  }
-}
 @keyframes twig-glint {
   0%,
   18%,
@@ -644,52 +364,6 @@
     transform: translateX(280px);
   }
 }
-@keyframes twig-roll {
-  0%,
-  9% {
-    transform: translate(1500px, 4px);
-  }
-  23% {
-    transform: translate(156px, 4px);
-    animation-timing-function: ease-out;
-  }
-  27% {
-    transform: translate(-38px, -9px);
-  }
-  30% {
-    transform: translate(-68px, 5px);
-  }
-  34% {
-    transform: translate(-5px, -2px);
-  }
-  36%,
-  100% {
-    transform: none;
-  }
-}
-@keyframes twig-spin {
-  0%,
-  9% {
-    transform: rotate(2110deg);
-  }
-  23% {
-    transform: rotate(218deg);
-    animation-timing-function: ease-out;
-  }
-  27% {
-    transform: rotate(-53deg);
-  }
-  30% {
-    transform: rotate(-95deg);
-  }
-  34% {
-    transform: rotate(-7deg);
-  }
-  36%,
-  100% {
-    transform: none;
-  }
-}
 @keyframes twig-flash {
   0%,
   34%,
@@ -703,18 +377,37 @@
     transform: scale(1.3);
   }
 }
+/* Fade at full reach so the call never contracts back into the bird. */
 @keyframes twig-coo {
   0%,
-  73%,
-  78%,
+  53% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  57%,
+  62% {
+    opacity: 1;
+  }
+  67%,
   100% {
     opacity: 0;
-    transform: scale(0);
+    transform: translateX(35px) scale(1.17);
+  }
+}
+@keyframes twig-reply {
+  0%,
+  71% {
+    opacity: 0;
+    transform: scale(0.6);
   }
   75%,
-  76% {
+  80% {
     opacity: 1;
-    transform: none;
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: translateX(35px) scale(1.17);
   }
 }
 @keyframes twig-glide-city {

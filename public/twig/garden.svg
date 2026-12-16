@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -145 1560 455" fill="none" stroke="#383338" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="leaf">
+      <path d="M0 0Q-44 9 -69 -54Q-12 -52 0 0Z" fill="currentColor"/>
+      <path d="M-4 -4Q-20 -22 -47 -38" stroke-width="2.8"/>
+    </g>
+    <g id="sprig">
+      <path d="M0 0Q-4 -67 -47 -122" stroke="#344e40" stroke-width="6"/>
+      <use href="#leaf" transform="translate(-14 -63) rotate(72) scale(.83)" color="#9bb35c"/>
+      <use href="#leaf" transform="translate(-5 -22) scale(-.88 .88) rotate(8)" color="#538264"/>
+      <use href="#leaf" transform="translate(-7 -38) rotate(-13) scale(.86)" color="#6f9752"/>
+      <use href="#leaf" transform="translate(-33 -99) rotate(19) scale(.77)" color="#b9c76a"/>
+    </g>
+    <g id="bloom" stroke="#723f2a" stroke-width="3.1">
+      <path fill="currentColor" d="M-7 -8C-18 -33 13 -36 9 -10C32 -26 39 5 12 6C35 29 3 37 1 12C-8 41 -30 20 -11 7C-39 8 -32 -18 -7 -8Z"/>
+      <circle r="6.7" fill="#f5ab2d"/>
+    </g>
+    <g id="clay">
+      <ellipse cx="-11" cy="0" rx="119" ry="14" stroke="none" fill="#7a3c3f" opacity=".31"/>
+      <path d="M-93 -122L-69 -7Q0 12 69 -7L93 -122Z" fill="#c45b3b"/>
+      <path d="M-90 -119L-68 -9Q-32 3 -13 -2L-40 -110Z" fill="#913f37" stroke="none"/>
+      <path d="M-83 -90Q3 -74 83 -90L94 -132H-94Z" opacity=".29" fill="#662b32" stroke="none"/>
+      <path d="M-101 -135V-109Q7 -91 101 -109V-135Z" fill="#e7844f"/>
+      <path d="M-85 -116Q-7 -105 73 -115M62 -86L54 -47M50 -32L49 -27" stroke="#ffbc76" stroke-width="4.5"/>
+      <ellipse cy="-134" rx="101" ry="13" fill="#8b3c34"/>
+      <ellipse cy="-134" rx="88" ry="8.5" fill="#4b3432" stroke="none"/>
+    </g>
+  </defs>
+  <g transform="translate(172 229) scale(.91)">
+    <use href="#clay"/>
+    <use href="#sprig" transform="translate(13 -130) scale(-1.14 1.14) rotate(-17)"/>
+    <use href="#sprig" transform="translate(-9 -131) rotate(-22) scale(.98)"/>
+    <use href="#sprig" transform="translate(-37 -131) rotate(22) scale(.97)"/>
+    <use href="#leaf" transform="translate(43 -132) rotate(152) scale(.93)" color="#35806b"/>
+    <use href="#leaf" transform="translate(-40 -131) rotate(-58)" color="#428465"/>
+    <path d="M-80 -142Q-95 -209 -39 -227M68 -151Q76 -195 104 -199" stroke="#385646"/>
+    <use href="#bloom" transform="translate(-37 -225) rotate(-11)" color="#fff2c5"/>
+    <use href="#bloom" transform="translate(100 -200) rotate(14) scale(.78)" color="#ffc53e"/>
+  </g>
+  <g transform="translate(1383 220) scale(.9)">
+    <use href="#clay" transform="scale(-1.14 .89)"/>
+    <use href="#sprig" transform="translate(-31 -116) rotate(-21) scale(.97)"/>
+    <use href="#sprig" transform="translate(2 -111) scale(-1.17 1.17) rotate(9)"/>
+    <use href="#sprig" transform="translate(47 -115) scale(-.75 .75) rotate(-41)"/>
+    <use href="#leaf" transform="translate(53 -122) rotate(-154)" color="#418865"/>
+    <use href="#leaf" transform="translate(-34 -118) rotate(-64)" color="#608c45"/>
+    <path d="M-11 -118Q-27 -205 -89 -213M14 -128Q4 -186 43 -243" stroke="#385646"/>
+    <use href="#bloom" transform="translate(-86 -217) rotate(15) scale(.87)" color="#ffb72f"/>
+    <use href="#bloom" transform="translate(46 -243) rotate(-8) scale(.97)" color="#ffe28a"/>
+  </g>
+</svg>

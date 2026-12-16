@@ -22,6 +22,7 @@ import './style.css'
 
 import { Viewer } from './Viewer'
 import { Header, Explore } from './Explore'
+import { MotionProvider } from './rooftop/Motion'
 import { examples, type Story } from './places'
 import { Sharing } from './Sharing'
 function Capture({ close, save }: { close: () => void; save: (m: Memory) => Promise<void> }) {
@@ -314,4 +315,8 @@ function App() {
     </>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(
+  <MotionProvider>
+    <App />
+  </MotionProvider>,
+)

@@ -1,8 +1,9 @@
-/* Keep the rooftops behind the masthead. The ledge and birds scale as one unit. */
+/* The garden, birds and souvenirs share the same ground plane at every size. */
 .rooftop {
   --wide: min(60vw, 96svh, 990px);
   --stage: calc(var(--wide) * 550 / 1200);
-  --ledge: calc(var(--wide) * 0.121);
+  --terrace: calc(var(--wide) * 250 / 1200);
+  --skyline: calc(var(--wide) * 0.121);
   --sky: min(67vw, 100%);
   --flight: min(21vw, 26%);
   position: relative;
@@ -100,7 +101,7 @@
 .film .city,
 .film .lights {
   height: var(--sky);
-  bottom: calc(var(--ledge) - 6px);
+  bottom: calc(var(--skyline) - 6px);
 }
 .film .city {
   mask-image: linear-gradient(transparent, black 16%);
@@ -123,10 +124,16 @@
   color: #543a38;
   opacity: 0.72;
   height: auto;
-  bottom: calc(var(--ledge) + var(--flight));
+  bottom: calc(var(--skyline) + var(--flight));
 }
-.film .sill {
-  height: var(--ledge);
+.film .terrace {
+  height: var(--terrace);
+}
+.film .garden {
+  width: calc(var(--wide) * 1.3);
+  height: auto;
+  left: 50%;
+  translate: -50% 0;
 }
 .film .perch {
   width: var(--wide);
@@ -188,7 +195,7 @@
 }
 @media (max-width: 660px) {
   .rooftop {
-    --wide: 104vw;
+    --wide: 97vw;
     --sky: 81vw;
     --flight: 32vw;
     padding-top: calc(var(--mast) + clamp(31px, 5svh, 59px));

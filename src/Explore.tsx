@@ -23,6 +23,7 @@ import { type Story, examples } from './places'
 import './explore.css'
 import { Planner } from './Planner'
 import { Rooftop } from './rooftop/Rooftop'
+import { MotionSwitch } from './rooftop/Motion'
 export function Header({
   tab,
   add,
@@ -52,6 +53,7 @@ export function Header({
         ))}
       </nav>
       <div className="tools">
+        {tab !== 'journal' && tab !== 'saved' && <MotionSwitch />}
         <button className="primary" onClick={add}>
           <Plus />
           Capture

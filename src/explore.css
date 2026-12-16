@@ -56,6 +56,57 @@ nav a,
   justify-self: end;
   gap: 18px;
 }
+.motion-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  color: #574b40;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+}
+.motion-switch span {
+  width: 32px;
+  height: 18px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #796b5d;
+}
+.motion-switch span::before {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fffcf0;
+}
+.motion-switch[aria-checked='true'] span {
+  background: #225946;
+}
+.motion-switch[aria-checked='true'] span::before {
+  margin-left: auto;
+}
+.motion-switch:disabled {
+  cursor: default;
+}
+@media (forced-colors: active) {
+  .motion-switch span {
+    outline: 1px solid ButtonText;
+  }
+  .motion-switch span::before {
+    background: ButtonText;
+  }
+}
+@media (max-width: 1100px) {
+  .motion-switch {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+  }
+}
 nav {
   gap: clamp(12px, 2.8vw, 46px);
 }
@@ -553,6 +604,26 @@ footer {
   }
   .location {
     font-size: 11px;
+  }
+}
+@media (max-width: 450px) {
+  header:has(.motion-switch) {
+    gap: 4px;
+  }
+  .tools:has(.motion-switch) {
+    gap: 4px;
+  }
+  .motion-switch + .primary {
+    padding-inline: 10px;
+  }
+  .motion-switch + .primary svg {
+    display: none;
+  }
+  header:has(.motion-switch) .brand {
+    min-width: 0;
+  }
+  header:has(.motion-switch) .brand img {
+    max-width: 100%;
   }
 }
 .feature-copy {
