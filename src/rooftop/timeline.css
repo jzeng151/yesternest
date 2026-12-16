@@ -1,11 +1,11 @@
-.rolling.running {
+.film.running {
   --play-state: running;
 }
-body:has(dialog[open]) .rolling {
+body:has(dialog[open]) .film {
   --play-state: paused;
 }
 
-/* Animation is one continuous take. The final composition lives in the SVG, including when motion is off. */
+/* The arrival and greeting run once. The SVG itself is the still composition. */
 .rolling .perch *,
 .rolling .gulls,
 .rolling .dawn,
@@ -36,8 +36,10 @@ body:has(dialog[open]) .rolling {
   transform-origin: 787px 433px;
   animation-name: twig-hello;
 }
-.rolling .eye {
+.perch .eye {
   transform-origin: 287px 49px;
+}
+.rolling .eye {
   animation-name: twig-blink;
 }
 .rolling .arrival .eye {

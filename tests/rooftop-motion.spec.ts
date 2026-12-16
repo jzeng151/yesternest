@@ -43,15 +43,15 @@ test('the second pigeon flies in immediately to an already furnished nest', asyn
   expect(end.friend).toBeLessThan(incoming.friend)
 })
 
-test('the five-second intro stays finished until refresh', async ({ page }) => {
+test('the intro plays once, then only small details keep moving until refresh', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
-  const scene = page.getByRole('img', { name: /Twig and a friend/ })
-  const running = () =>
-    scene.evaluate((svg) =>
-      svg.getAnimations({ subtree: true }).some((track) => track.playState === 'running'),
-    )
-  await expect.poll(running).toBe(true)
+  const rooftop = page.getByRole('region', { name: 'Meet Twig' })
+  const scene = rooftop.getByRole('img', { name: /Twig and a friend/ })
+  const intro = () => scene.locator('.arrival').evaluate((el) => el.getAnimations().length)
+  await expect.poll(intro).toBe(1)
   const duration = await scene.evaluate((svg) =>
     Math.max(
       ...svg
@@ -60,19 +60,36 @@ test('the five-second intro stays finished until refresh', async ({ page }) => {
     ),
   )
   expect(duration).toBe(5000)
-  await expect.poll(running, { timeout: 7000 }).toBe(false)
-  await expect(page.getByRole('region', { name: 'Meet Twig' }).getByRole('button')).toHaveCount(2)
+  await expect.poll(intro, { timeout: 7000 }).toBe(0)
+  const details = () =>
+    rooftop.evaluate((el) =>
+      ['.steam', '.gulls', '.scoot .eye', '.arrival .eye'].every((selector) =>
+        el
+          .querySelector(selector)!
+          .getAnimations({ subtree: true })
+          .some((a) => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity),
+      ),
+    )
+  await expect.poll(details).toBe(true)
+  await expect(rooftop.getByRole('button')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Capture', exact: true }).click()
+  await expect.poll(details).toBe(false)
+  await page.keyboard.press('Escape')
+  await expect.poll(details).toBe(true)
   await page.getByRole('link', { name: 'My journal' }).click()
   await expect(scene).not.toBeAttached()
   await page.getByRole('link', { name: 'Explore', exact: true }).click()
-  await expect(scene).toBeVisible()
-  expect(await scene.evaluate((svg) => svg.getAnimations({ subtree: true }).length)).toBe(0)
+  await expect.poll(details).toBe(true)
+  expect(await intro()).toBe(0)
   await page.reload()
-  await expect.poll(running).toBe(true)
+  await expect.poll(intro).toBe(1)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect.poll(running).toBe(false)
+  await expect
+    .poll(() => rooftop.evaluate((el) => el.getAnimations({ subtree: true }).length))
+    .toBe(0)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  expect(await scene.evaluate((svg) => svg.getAnimations({ subtree: true }).length)).toBe(0)
+  await expect.poll(details).toBe(true)
+  expect(await intro()).toBe(0)
 })
 
 test('reduced motion starts with the finished scene and no player', async ({ page }) => {
@@ -93,6 +110,38 @@ test('reduced motion starts with the finished scene and no player', async ({ pag
   expect(souvenirs[0]).toBeLessThan(0.4)
   expect(souvenirs[1]).toBeLessThan(0.55)
   expect(souvenirs[2]).toBeLessThan(0.3)
+})
+
+test('the header motion switch remembers off and never replays the greeting', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const toggle = page.getByRole('banner').getByRole('switch', { name: 'Rooftop motion' })
+  const rooftop = page.getByRole('region', { name: 'Meet Twig' })
+  const moving = () => rooftop.evaluate((el) => el.getAnimations({ subtree: true }).length)
+  await expect(toggle).toBeChecked()
+  await expect.poll(moving).toBeGreaterThan(0)
+  await toggle.click()
+  await expect(toggle).not.toBeChecked()
+  await expect.poll(moving).toBe(0)
+  await page.reload()
+  await expect(toggle).not.toBeChecked()
+  expect(await moving()).toBe(0)
+  await toggle.press('Space')
+  await expect(toggle).toBeChecked()
+  await expect.poll(moving).toBeGreaterThan(0)
+  const arrival = rooftop.locator('.arrival')
+  expect(await arrival.evaluate((el) => el.getAnimations().length)).toBe(0)
+  await page.getByRole('link', { name: 'Saved', exact: true }).click()
+  await expect(toggle).not.toBeAttached()
+  await page.getByRole('link', { name: 'Explore', exact: true }).click()
+  await expect(toggle).toBeChecked()
+  await expect.poll(moving).toBeGreaterThan(0)
+  expect(await arrival.evaluate((el) => el.getAnimations().length)).toBe(0)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(toggle).toBeDisabled()
+  await expect(toggle).not.toBeChecked()
+  await expect.poll(moving).toBe(0)
 })
 
 test('the intro pauses for Capture and the phone feed without starting over', async ({ page }) => {

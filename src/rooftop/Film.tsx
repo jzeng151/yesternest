@@ -1,27 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
 import { Scene } from './Scene'
+import { useRooftopMotion } from './Motion'
 import './timeline.css'
+import './ambient.css'
 
-const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)')
 let introduced = false
 
 export function Film() {
   const film = useRef<HTMLDivElement>(null)
-  const [animate, setAnimate] = useState(() => !introduced && !reduceMotion().matches)
+  const motion = useRooftopMotion()
+  const [intro, setIntro] = useState(() => !introduced && motion)
   const [running, setRunning] = useState(false)
 
   useEffect(() => {
     // Returning to Explore remounts the scene. Only a new page gets another intro.
     introduced = true
-    if (!animate) return
-
-    const frame = film.current!
-    const media = reduceMotion()
-    const stopIfReduced = () => {
-      if (media.matches) setAnimate(false)
+    if (!motion) {
+      setIntro(false)
+      setRunning(false)
+      return
     }
-    media.addEventListener('change', stopIfReduced)
-    stopIfReduced()
+    const frame = film.current!
 
     let ready = false
     let onScreen = false
@@ -49,16 +48,17 @@ export function Film() {
       disposed = true
       observer.disconnect()
       document.removeEventListener('visibilitychange', update)
-      media.removeEventListener('change', stopIfReduced)
     }
-  }, [animate])
+  }, [motion])
 
-  const playback = running ? 'rolling running' : 'rolling'
+  const phase = intro ? 'rolling' : 'ambient'
   return (
     <div
       ref={film}
-      className={animate ? `film ${playback}` : 'film'}
-      onAnimationEnd={() => setAnimate(false)}
+      className={motion ? `film ${phase}${running ? ' running' : ''}` : 'film'}
+      onAnimationEnd={(event) => {
+        if (event.animationName === 'twig-arrival') setIntro(false)
+      }}
     >
       <Scene />
     </div>

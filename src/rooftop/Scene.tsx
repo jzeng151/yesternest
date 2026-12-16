@@ -64,7 +64,8 @@ export function Scene() {
         />
       </svg>
       <svg className="gulls" viewBox="0 0 1920 185" aria-hidden="true" fill="currentColor">
-        <path d="M364 63q17 -3 30 12q9 -10 29 -7q-18 1 -29 17q-12 -16 -30 -22Z M313 93q19 1 23 9q10 -10 22 -8q-13 4 -21 16q-10 -12 -24 -17Z M411 112q13 -1 21 6q7 -6 18 -6q-10 3 -18 13q-9 -10 -21 -13Z M1589 31q-20 1 -34 17q-12 -12 -34 -8q23 4 34 17q17 -18 34 -26Z M1620 54q-14 2 -23 14q-8 -6 -20 -7q13 5 21 14q9 -14 22 -21Z" />
+        <path d="M364 63q17 -3 30 12q9 -10 29 -7q-18 1 -29 17q-12 -16 -30 -22Z M313 93q19 1 23 9q10 -10 22 -8q-13 4 -21 16q-10 -12 -24 -17Z M411 112q13 -1 21 6q7 -6 18 -6q-10 3 -18 13q-9 -10 -21 -13Z" />
+        <path d="M1589 31q-20 1 -34 17q-12 -12 -34 -8q23 4 34 17q17 -18 34 -26Z M1620 54q-14 2 -23 14q-8 -6 -20 -7q13 5 21 14q9 -14 22 -21Z" />
       </svg>
       <img className="terrace" src="/twig/terrace.svg" alt="" draggable="false" />
       <img className="garden" src="/twig/garden.svg" alt="" draggable="false" />
