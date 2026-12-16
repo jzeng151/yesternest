@@ -152,7 +152,7 @@ export function Explore({
   const planner = useRef<{ focus: () => void }>(null)
   return (
     <main hidden={hidden} className="explore">
-      {!savedOnly && (
+      {!savedOnly && !hidden && (
         <Rooftop
           explore={() => {
             collection.current?.focus({ preventScroll: true })
