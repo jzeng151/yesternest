@@ -265,6 +265,11 @@ a {
   margin: 5px 0 0;
   scroll-margin-top: 32px;
 }
+.collection-size {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #53645e;
+}
 .explore .planner {
   margin-top: clamp(36px, 5vw, 72px);
 }
@@ -327,6 +332,19 @@ a {
 }
 .card a {
   display: block;
+}
+.save-feedback {
+  font-size: 14px;
+  color: #174b3c;
+}
+.save-feedback a {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 650;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  scroll-margin-bottom: calc(80px + env(safe-area-inset-bottom));
 }
 .print {
   position: relative;

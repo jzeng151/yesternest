@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Route } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 
 test('share selected content, discover it on the map and withdraw it independently', async ({
@@ -55,13 +55,50 @@ test('share selected content, discover it on the map and withdraw it independent
   const href = await link.evaluate((a: HTMLAnchorElement) => a.href)
   const guest = await browser.newPage({ baseURL })
   await guest.route('https://tile.openstreetmap.org/**', (route) => route.abort())
+  // Other tests publish to the same server. Only include this test's real publication.
+  await guest.route('**/api/stories', async (route) => {
+    const response = await route.fetch()
+    const rows = await response.json()
+    const json = rows.filter(({ id }: { id: string }) => href.endsWith('/' + id))
+    await route.fulfill({ response, json })
+  })
   await guest.goto(href)
   await expect(guest.getByRole('heading', { name: 'Light on the lake' })).toBeVisible()
   await guest.getByRole('button', { name: 'Journal', exact: true }).click()
   await expect(guest.getByRole('dialog')).not.toContainText('Never public')
   await guest.keyboard.press('Escape')
   await guest.getByRole('button', { name: 'Back', exact: true }).click()
+  const summary = guest.getByRole('status', { name: 'Collection size' })
+  await expect(summary).toHaveText('9 memories across 7 places')
+  await expect(guest.getByRole('article')).toHaveCount(9)
+  const published = guest.getByRole('article').filter({ hasText: 'Light on the lake' })
+  await published.getByRole('button', { name: 'Save Central Park' }).click()
+  await guest.getByRole('link', { name: 'View saved' }).click()
+  await expect(summary).toHaveText('1 memory at 1 place')
+  let resume!: () => void
+  const slow = new Promise<void>((resolve) => (resume = resolve))
+  await guest.route(
+    '**/api/stories',
+    async (route) => {
+      await slow
+      await route.abort()
+    },
+    { times: 1 },
+  )
+  await guest.reload()
+  await expect(summary).toHaveText('Loading memories…')
+  const empty = guest.getByText('No saved memories yet')
+  await expect.soft(empty).toBeHidden()
+  await expect.soft(guest.getByRole('link', { name: 'Saved (1)' })).toBeVisible()
+  resume()
+  await expect(guest.getByRole('alert')).toContainText('Public memories could not load')
+  await expect.soft(empty).toBeHidden()
+  await guest.getByRole('button', { name: 'Retry' }).click()
+  await expect(summary).toHaveText('1 memory at 1 place')
+  await guest.getByRole('link', { name: 'Explore', exact: true }).click()
+  await expect(summary).toHaveText('9 memories across 7 places')
   await guest.getByLabel('Search places or tags').fill('mirror lake')
+  await expect(summary).toHaveText('Showing 1 of 9 memories at 1 place')
   await expect(guest.getByRole('link', { name: 'Light on the lake' })).toBeVisible()
   await guest.getByRole('button', { name: 'Map', exact: true }).click()
   await guest.getByRole('button', { name: 'Explore Central Park' }).click()
@@ -87,10 +124,11 @@ test('share selected content, discover it on the map and withdraw it independent
   await expect(dialog).toBeHidden()
   let release!: () => void
   const held = new Promise<void>((resolve) => (release = resolve))
-  await guest.route('**/api/stories', async (route) => {
+  const offline = async (route: Route) => {
     await held
     await route.abort()
-  })
+  }
+  await guest.route('**/api/stories', offline)
   await visit.click()
   await expect(guest.getByRole('heading', { name: 'Opening memory…' })).toBeVisible()
   await expect(guest.getByRole('heading', { name: 'Light on the lake' })).toHaveCount(0)
@@ -107,9 +145,15 @@ test('share selected content, discover it on the map and withdraw it independent
   await expect(visit).toHaveCount(0)
   await guest.goto('/#/visit/pond')
   await expect(guest.getByRole('heading', { name: 'Autumn at the lake' })).toBeVisible()
-  await guest.unroute('**/api/stories')
+  await guest.unroute('**/api/stories', offline)
   await guest.goto(href)
   await expect(guest.getByText('This memory is unavailable.')).toBeVisible()
+  await guest.getByRole('link', { name: 'Explore New York' }).click()
+  await guest.getByLabel('Search places or tags').fill('')
+  await expect(summary).toHaveText('8 memories across 7 places')
+  await expect(guest.getByRole('link', { name: 'Saved', exact: true })).toBeVisible()
+  await guest.getByLabel('Search places or tags').fill('mirror lake')
+  await expect(summary).toHaveText('Showing 0 of 8 memories')
   await expect(page.getByText('Saved to your account.')).toBeVisible()
   await guest.close()
 })

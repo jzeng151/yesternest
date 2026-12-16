@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import type { Saved } from './useSaved'
 import { catalog, tagKey } from './catalog'
 const PlaceMap = lazy(() => import('./MapView').then((m) => ({ default: m.PlaceMap })))
 import {
@@ -22,17 +23,22 @@ import {
 import { type Story, examples } from './places'
 import './explore.css'
 import { Planner } from './Planner'
+import { SavedHeader, SavedOutings } from './Saved'
 import { Rooftop } from './rooftop/Rooftop'
 import { MotionSwitch } from './rooftop/Motion'
 export function Header({
   tab,
+  saved,
   add,
   children,
 }: {
   tab: string
+  saved: Saved
   add: () => void
   children?: ReactNode
 }) {
+  const savedCount = saved.memoryCount + saved.outings.length
+  const savedPath = !saved.memoryCount && saved.outings.length ? 'saved/outings' : 'saved'
   return (
     <header>
       <a className="brand" href="#/">
@@ -46,9 +52,13 @@ export function Header({
             ['saved', 'Saved', Bookmark],
           ] as const
         ).map(([path, label, Icon]) => (
-          <a key={String(path)} href={'#/' + path} aria-current={path === tab ? 'page' : undefined}>
+          <a
+            key={path}
+            href={'#/' + (path === 'saved' ? savedPath : path)}
+            aria-current={path === tab ? 'page' : undefined}
+          >
             <Icon />
-            {String(label)}
+            {path === 'saved' && savedCount ? `Saved (${savedCount})` : label}
           </a>
         ))}
       </nav>
@@ -114,43 +124,28 @@ function Feature() {
     </section>
   )
 }
-function legacyBookmarks(): string[] {
-  try {
-    const data = JSON.parse(localStorage.getItem('reading') || '[]')
-    return Array.isArray(data) ? data : []
-  } catch {
-    return []
-  }
-}
-// A write touches only one story, so two tabs can't replace each other's bookmarks.
-const bookmarkKey = (id: string) => `reading:${id}`
-function bookmarks(stories: Story[]) {
-  const legacy = legacyBookmarks()
-  try {
-    return stories
-      .map((m) => m.id)
-      .filter((id) => {
-        const value = localStorage.getItem(bookmarkKey(id))
-        return value === null ? legacy.includes(id) : value === '1'
-      })
-  } catch {
-    return legacy
-  }
-}
+type CollectionState = 'waiting' | 'ready' | 'error'
+
 export function Explore({
   stories,
-  savedOnly,
+  state,
+  saved,
+  view,
   hidden,
   requested,
   onHandled,
 }: {
   stories: Story[]
-  savedOnly: boolean
+  state: CollectionState
+  saved: Saved
+  view: 'explore' | 'memories' | 'outings'
   hidden: boolean
   requested?: { id: string; title: string }
   onHandled: () => void
 }) {
   const collection = useRef<HTMLHeadingElement>(null)
+  const savedOnly = view !== 'explore'
+  const showOutings = view === 'outings'
   const planner = useRef<{ focus: () => void }>(null)
   return (
     <main hidden={hidden} className="explore">
@@ -164,9 +159,20 @@ export function Explore({
         />
       )}
       <div className="wrap">
-        <Collection stories={stories} savedOnly={savedOnly} heading={collection} />
+        {savedOnly && <SavedHeader saved={saved} showOutings={showOutings} />}
+        {showOutings ? (
+          <SavedOutings saved={saved} />
+        ) : (
+          <Collection
+            stories={savedOnly ? saved.memories : stories}
+            state={state}
+            saved={saved}
+            savedOnly={savedOnly}
+            heading={collection}
+          />
+        )}
         {!savedOnly && (
-          <Planner ref={planner} requested={requested} onHandled={onHandled}>
+          <Planner ref={planner} saved={saved} requested={requested} onHandled={onHandled}>
             <Feature />
           </Planner>
         )}
@@ -183,51 +189,78 @@ export function Explore({
 
 function Collection({
   stories,
+  state,
+  saved,
   savedOnly,
   heading,
 }: {
   stories: Story[]
+  state: CollectionState
+  saved: Saved
   savedOnly: boolean
   heading: Ref<HTMLHeadingElement>
 }) {
-  const [saved, store] = useState(() => bookmarks(stories)),
-    [map, setMap] = useState(false),
+  const [map, setMap] = useState(false),
     [tag, choose] = useState('All'),
     [search, find] = useState(''),
-    [err, fail] = useState('')
-  useEffect(() => {
-    const sync = () => store(bookmarks(stories))
-    addEventListener('storage', sync)
-    sync()
-    return () => removeEventListener('storage', sync)
-  }, [stories])
+    [confirmation, confirm] = useState(''),
+    [failedId, fail] = useState('')
+  const feedback = useRef<HTMLAnchorElement>(null)
+  useLayoutEffect(() => {
+    feedback.current?.scrollIntoView({ block: 'nearest' })
+  }, [confirmation])
   function toggle(id: string) {
     try {
-      localStorage.setItem(bookmarkKey(id), saved.includes(id) ? '0' : '1')
-      store(bookmarks(stories))
+      saved.toggleMemory(id)
+      confirm(saved.bookmarks.has(id) ? '' : id)
       fail('')
     } catch {
-      fail('This browser isn’t allowing bookmarks.')
+      confirm('')
+      fail(id)
     }
   }
+  const words = tagKey(search).split(' ')
   const visible = stories.filter(
     (m) =>
-      (!savedOnly || saved.includes(m.id)) &&
       (tag === 'All' || m.tags.includes(tag)) &&
-      tagKey(search)
-        .split(' ')
-        .every((word) => tagKey([m.title, m.place, ...m.tags].join(' ')).includes(word)),
+      words.every((word) => tagKey([m.title, m.place, ...m.tags].join(' ')).includes(word)),
   )
+  const groups = new Map<string, Story[]>()
+  for (const story of visible) {
+    const key = `${story.lat},${story.lng}`
+    const group = groups.get(key)
+    if (group) group.push(story)
+    else groups.set(key, [story])
+  }
+  const total = stories.length
+  const missingBookmarks = savedOnly && !total && saved.memoryCount > 0
+  const filtered = tag !== 'All' || !!tagKey(search)
   return (
     <>
       <div className="section-title">
-        {savedOnly ? (
-          <h1>Saved places</h1>
-        ) : (
-          <h2 ref={heading} tabIndex={-1}>
-            Explore New York
-          </h2>
-        )}
+        <div>
+          {!savedOnly && (
+            <h2 ref={heading} tabIndex={-1}>
+              Explore New York
+            </h2>
+          )}
+          <p className="collection-size" role="status" aria-label="Collection size">
+            {state === 'waiting' ? (
+              'Loading memories…'
+            ) : missingBookmarks ? (
+              'Your bookmarked memories couldn’t load.'
+            ) : (
+              <>
+                {filtered && `Showing ${visible.length} of `}
+                {total} {total === 1 ? 'memory' : 'memories'}
+                {groups.size === 1
+                  ? ' at 1 place'
+                  : groups.size > 1 && ` across ${groups.size} places`}
+                {state === 'error' && ' · Editorial collection only'}
+              </>
+            )}
+          </p>
+        </div>
         <label className="search">
           <Search />
           <input
@@ -264,10 +297,9 @@ function Collection({
           </button>
         ))}
       </div>
-      {err && <p role="alert">{err}</p>}
       {map && visible.length > 0 ? (
         <Suspense fallback={<p>Loading map…</p>}>
-          <PlaceMap stories={visible} />
+          <PlaceMap stories={visible} groups={groups} />
         </Suspense>
       ) : (
         <div className="grid stories">
@@ -286,21 +318,32 @@ function Collection({
               </a>
               <button
                 className="mark icon"
-                aria-label={(saved.includes(m.id) ? 'Unsave ' : 'Save ') + m.place}
-                aria-pressed={saved.includes(m.id)}
+                aria-label={(saved.bookmarks.has(m.id) ? 'Unsave ' : 'Save ') + m.place}
+                aria-pressed={saved.bookmarks.has(m.id)}
                 onClick={() => toggle(m.id)}
               >
-                <Bookmark fill={saved.includes(m.id) ? 'currentColor' : 'none'} />
+                <Bookmark fill={saved.bookmarks.has(m.id) ? 'currentColor' : 'none'} />
               </button>
+              {failedId === m.id && <p role="alert">This browser isn’t allowing bookmarks.</p>}
+              <div className="save-feedback" role="status">
+                {confirmation === m.id && saved.bookmarks.has(m.id) && (
+                  <>
+                    Saved to your collection.{' '}
+                    <a ref={feedback} href="#/saved">
+                      View saved
+                    </a>
+                  </>
+                )}
+              </div>
             </article>
           ))}
         </div>
       )}
-      {!visible.length && (
+      {!visible.length && state !== 'waiting' && !missingBookmarks && (
         <div className="empty">
-          {savedOnly && !saved.length ? (
+          {savedOnly && !total ? (
             <>
-              <h2>No saved places yet</h2>
+              <h2>No saved memories yet</h2>
               <p>Use the bookmark on a memory to keep it here in this browser.</p>
               <a className="primary" href="#/">
                 Explore New York

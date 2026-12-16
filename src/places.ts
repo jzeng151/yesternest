@@ -1,4 +1,6 @@
 import type { View } from './journal'
+export type Outing = { destination: string; timing: string; directions: string }
+
 export type Story = View & {
   photo: string
   tags: string[]

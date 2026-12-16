@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api, updateDetails } from './api'
 import { useAccount } from './useAccount'
+import { useSaved } from './useSaved'
 import { AccountButton, SaveToAccount } from './Account'
 import { Camera, ImagePlus, BookOpen } from 'lucide-react'
 import {
@@ -142,6 +143,7 @@ function App() {
     }
   }, [stale, navigation])
   const stories = [...publicItems, ...examples.slice(1), examples[0]]
+  const saved = useSaved(stories, checked?.state === 'ready')
   const visiting = tab === 'visit'
   const story = (state === 'ready' ? stories : examples).find((m) => route === '#/visit/' + m.id)
   const [from, remember] = useState('')
@@ -156,7 +158,7 @@ function App() {
   return (
     <>
       {!visiting && !current && !accountMemory && (
-        <Header tab={journal ? 'journal' : tab} add={() => toggle(true)}>
+        <Header tab={journal ? 'journal' : tab} saved={saved} add={() => toggle(true)}>
           {(ready || owner) && <AccountButton owner={owner} onChange={session} />}
         </Header>
       )}
@@ -275,7 +277,11 @@ function App() {
             key={feed}
             hidden={visiting}
             stories={stories}
-            savedOnly={feed === 'saved'}
+            state={state}
+            saved={saved}
+            view={
+              feed !== 'saved' ? 'explore' : route === '#/saved/outings' ? 'outings' : 'memories'
+            }
             requested={!visiting ? requested : undefined}
             onHandled={() => requestPlan(undefined)}
           />
@@ -291,7 +297,7 @@ function App() {
                 : 'This memory is unavailable.'}
           </h2>
           <a className="primary" href={from === 'saved' ? '#/saved' : '#/'}>
-            {from === 'saved' ? 'Saved places' : 'Explore New York'}
+            {from === 'saved' ? 'Saved memories' : 'Explore New York'}
           </a>
         </main>
       )}

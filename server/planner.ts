@@ -300,6 +300,25 @@ function when(message: string, text: string, fallback: string) {
   return time[0].toUpperCase() + time.slice(1)
 }
 
+// Pin relative suggestions to the day they were made, not the day Saved is opened.
+// Advance the New York calendar date, not the instant, across daylight saving changes.
+function savedTime(time: string) {
+  const relative = time.match(/^(today|tomorrow|tonight|right now)\b */i)
+  if (!relative) return time
+  const now = new Date()
+  const timeZone = 'America/New_York'
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone }).formatToParts(now)
+  const part = (type: string) => Number(parts.find((p) => p.type === type)?.value)
+  const day = new Date(Date.UTC(part('year'), part('month') - 1, part('day')))
+  const word = relative[1].toLowerCase()
+  if (word === 'tomorrow') day.setUTCDate(day.getUTCDate() + 1)
+  const date = day.toLocaleDateString('en-US', { timeZone: 'UTC', dateStyle: 'medium' })
+  if (word === 'tonight') return `${date} · Evening`
+  if (word === 'right now')
+    return `${date} · ${now.toLocaleTimeString('en-US', { timeZone, timeStyle: 'short' })}`
+  return `${date} · ${time.slice(relative[0].length)}`
+}
+
 function library(place: string, borough: string, start: string): Route {
   return {
     place,
@@ -483,9 +502,15 @@ export function plan(
     (message.trim().toLowerCase() === story.title.trim().toLowerCase() ||
       (text === 'experience this' && story.id === previous))
   const attribution = story ? `\nInspired by ${label(story, requested)}${credit}` : ''
-  const reply = `${route.place}, ${route.borough} · ${time} · ${minutes} min · ${cost}\n${alternative}Start at ${route.start}. ${activity}${attribution}`
+  const details = `${minutes} min · ${cost}`
+  const outing = {
+    destination: `${route.place}, ${route.borough}`,
+    timing: `${savedTime(time)} · ${details}`,
+    directions: `${alternative}Start at ${route.start}. ${activity}`,
+  }
   return {
-    reply,
+    reply: `${outing.destination} · ${time} · ${details}\n${outing.directions}${attribution}`,
+    outing,
     routeId: routeIds.get(route)!,
     when: time,
     storyId: story?.id ?? '',

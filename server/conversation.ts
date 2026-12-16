@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import { z } from 'zod'
-import { examples, type Story } from '../src/places.ts'
+import { examples, type Outing, type Story } from '../src/places.ts'
 import { plan } from './planner.ts'
 import { hangout, parseCommand } from './hangouts.ts'
 import { hints } from './hints.ts'
@@ -17,7 +17,7 @@ export const messageInput = z.object({
     .regex(/^[a-f0-9]{64}$/)
     .optional(),
 })
-export type Answer = { reply: string; photo?: string; planKey?: string }
+export type Answer = { reply: string; photo?: string; planKey?: string; outing?: Outing }
 type Turn = { input: string; reply: string; at: string }
 const welcome =
   'Welcome to Yesternest. What would you like to do in NYC? Try “A quiet Saturday by the water in Brooklyn” and I’ll send a photo and a plan. No need to share your address.'
@@ -151,6 +151,7 @@ export function conversation(
     const answer = {
       reply: result.reply + '\n\nReply ANOTHER for a different plan or GROUP to find company.',
       photo: result.photo,
+      outing: actor.startsWith('web:') ? result.outing : undefined,
       planKey: actor.startsWith('web:') ? planKey(actor, result.routeId, result.when) : undefined,
     }
     return record(

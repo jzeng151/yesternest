@@ -15,7 +15,9 @@ npm ci
 npm run dev
 ```
 
-Open the printed loopback URL. The first visit needs no account or third-party keys. Guest photos and notes live in this browser’s IndexedDB on this origin, not in the repository. Clearing site data can erase them. Bookmarks are browser-local. Do not use this as your only copy.
+Open the printed loopback URL. The first visit needs no account or third-party keys. Guest photos and notes live in this browser’s IndexedDB on this origin, not in the repository. Clearing site data can erase them. Do not use this as your only copy.
+
+Explore counts memories and distinct map locations. Bookmark a memory or choose **Save outing** under a browser plan, then open **Saved → Memories** or **Saved → Outings**. The Saved count combines available bookmarks and outings. Both lists are local to this browser profile, not your account. A saved outing keeps the suggested destination, timing, cost and directions, not the chat or group details. Saving does not join a group.
 
 ## Connect a Linq number
 
