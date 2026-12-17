@@ -57,7 +57,7 @@ function readSaved() {
   return { bookmarks, outings: outings.sort((a, b) => b.savedAt - a.savedAt) }
 }
 
-export function useSaved(stories: Story[], publicLoaded: boolean) {
+export function useSaved(stories: Story[], availableIds?: ReadonlySet<string>) {
   const [data, setData] = useState(readSaved)
   useEffect(() => {
     const sync = () => setData(readSaved())
@@ -66,9 +66,11 @@ export function useSaved(stories: Story[], publicLoaded: boolean) {
     return () => removeEventListener('storage', sync)
   }, [])
 
-  // Keep the browser's count until we can check which bookmarks are still public.
+  // Only fall back to all local bookmarks before the first successful load.
   const memories = stories.filter((story) => data.bookmarks.has(story.id))
-  const memoryCount = publicLoaded ? memories.length : data.bookmarks.size
+  const memoryCount = availableIds
+    ? [...data.bookmarks].filter((id) => availableIds.has(id)).length
+    : data.bookmarks.size
   function toggleMemory(id: string) {
     // One key per memory keeps concurrent changes in other tabs intact.
     localStorage.setItem(bookmarkPrefix + id, data.bookmarks.has(id) ? '0' : '1')

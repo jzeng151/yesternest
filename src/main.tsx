@@ -121,7 +121,11 @@ function App() {
   const tab = route.slice(2).split('/')[0]
   const [publicItems, load] = useState<Story[]>([])
   const [stale, refresh] = useState(0)
-  const [checked, report] = useState<{ navigation: typeof navigation; state: 'ready' | 'error' }>()
+  const [checked, report] = useState<{
+    navigation: typeof navigation
+    state: 'ready' | 'error'
+    availableIds?: Set<string>
+  }>()
   const state = checked?.navigation === navigation ? checked.state : 'waiting'
   useEffect(() => {
     let live = true
@@ -129,13 +133,15 @@ function App() {
       .then((rows) => {
         if (live) {
           load(rows)
-          report({ navigation, state: 'ready' })
+          const availableIds = new Set([...rows, ...examples].map((story) => story.id))
+          report({ navigation, state: 'ready', availableIds })
         }
       })
       .catch(() => {
         if (live) {
           load([])
-          report({ navigation, state: 'error' })
+          // Keep only the last known availability for Saved, never stale public content.
+          report((last) => ({ navigation, state: 'error', availableIds: last?.availableIds }))
         }
       })
     return () => {
@@ -143,7 +149,7 @@ function App() {
     }
   }, [stale, navigation])
   const stories = [...publicItems, ...examples.slice(1), examples[0]]
-  const saved = useSaved(stories, checked?.state === 'ready')
+  const saved = useSaved(stories, checked?.availableIds)
   const visiting = tab === 'visit'
   const story = (state === 'ready' ? stories : examples).find((m) => route === '#/visit/' + m.id)
   const [from, remember] = useState('')

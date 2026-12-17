@@ -138,6 +138,7 @@ test('share selected content, discover it on the map and withdraw it independent
   await expect(guest.getByRole('button', { name: 'Journal', exact: true })).toHaveCount(0)
   await guest.getByRole('link', { name: 'Explore New York' }).click()
   await expect(guest.getByLabel('Search places or tags')).toHaveValue('mirror lake')
+  await expect(guest.getByRole('link', { name: 'Saved (1)' })).toBeVisible()
   await expect(guest.getByRole('button', { name: 'Map', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -154,6 +155,22 @@ test('share selected content, discover it on the map and withdraw it independent
   await expect(guest.getByRole('link', { name: 'Saved', exact: true })).toBeVisible()
   await guest.getByLabel('Search places or tags').fill('mirror lake')
   await expect(summary).toHaveText('Showing 0 of 8 memories')
+
+  // A failed refresh must not count the confirmed withdrawal again.
+  await guest.getByRole('button', { name: 'Clear filters' }).click()
+  await guest.getByRole('button', { name: 'Feed', exact: true }).click()
+  await guest.getByRole('button', { name: 'Save The Ramble' }).click()
+  const saved = guest.getByRole('link', { name: 'Saved (1)', exact: true })
+  await expect(saved).toBeVisible()
+  await guest.route('**/api/stories', (route) => route.abort(), { times: 1 })
+  await saved.click()
+  await expect(guest.getByRole('alert')).toContainText('Public memories could not load')
+  await expect(saved).toBeVisible()
+  await expect(guest.getByRole('link', { name: 'Memories (1)' })).toBeVisible()
+  await expect(guest.getByRole('article')).toHaveCount(1)
+  await guest.getByRole('button', { name: 'Retry' }).click()
+  await expect(summary).toHaveText('1 memory at 1 place')
+  await expect(saved).toBeVisible()
   await expect(page.getByText('Saved to your account.')).toBeVisible()
   await guest.close()
 })
