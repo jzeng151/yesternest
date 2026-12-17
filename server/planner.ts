@@ -6,6 +6,7 @@ type Route = {
   borough: string
   start: string
   walk: string
+  visit?: { path: string; note: string }
   when: string
   minutes: number
   themes: string[]
@@ -27,7 +28,11 @@ const routes: Record<string, Route> = {
     place: 'Central Park',
     borough: 'Manhattan',
     start: 'W 72nd & Central Park West',
-    walk: 'Follow the path into Strawberry Fields. Find a bench off the Imagine mosaic and listen for three different sounds.',
+    walk: 'Find a bench and listen for three different sounds.',
+    visit: {
+      path: 'Follow the Strawberry Fields path to the Imagine mosaic (about 0.13 mi round trip).',
+      note: 'Benches surround the mosaic. The field just northeast overlooks the Lake.',
+    },
     when: 'Weekday morning',
     minutes: 30,
     themes: ['quiet', 'rest', 'read', 'park', 'fall'],
@@ -36,7 +41,11 @@ const routes: Record<string, Route> = {
     place: 'The Ramble, Central Park',
     borough: 'Manhattan',
     start: 'the north end of Bow Bridge',
-    walk: 'Take the lakeside path into the trees. Listen for birds, then double back to see the leaves reflected in the lake.',
+    walk: 'Listen for birds on the way back through the trees.',
+    visit: {
+      path: 'Take the paths through the Ramble to Oak Bridge (about 0.5 mi round trip).',
+      note: 'From Oak Bridge you can see the Midtown skyline across the Lake.',
+    },
     when: 'Early morning',
     minutes: 40,
     themes: ['quiet', 'park', 'fall', 'birds', 'walk', 'lake'],
@@ -406,8 +415,7 @@ function activityFor(text: string, route: Route, brief: boolean) {
     else activity = 'Take a seat nearby. Put your phone away and listen for three different sounds.'
   }
   if (interests.read.test(text)) {
-    const seat =
-      route === routes.bench ? 'Try a bench near Strawberry Fields.' : 'Find a seat nearby.'
+    const seat = route === routes.bench && !brief ? 'Pick a bench.' : 'Find a seat nearby.'
     activity = `${seat} Read a few pages and bookmark one line worth keeping.`
   } else if (interests.photo.test(text)) {
     activity = brief
@@ -447,7 +455,7 @@ export function plan(
   const story = last ?? (stories.length ? select(text, stories, previous, hints) : undefined)
   const source = story ? routeFor(story) : routes.river
   const limited =
-    /\b(wheelchair|mobility|accessible|step free|no stairs|walker|stroller|seated|bad knees|can t walk|cannot walk|(?:little|minimal|less|no|not much) walking)\b/.test(
+    /\b(wheelchair|mobility|accessible|step free|no stairs|walker|stroller|seated|bad knees|can t walk|cannot walk|(?:little|minimal|less|no|without|not much) walking)\b/.test(
       text,
     )
   const budget =
@@ -503,10 +511,18 @@ export function plan(
       (text === 'experience this' && story.id === previous))
   const attribution = story ? `\nInspired by ${label(story, requested)}${credit}` : ''
   const details = `${minutes} min · ${cost}`
+  const visit = !brief && route.visit
+  let directions = `${alternative}Start at ${route.start}. `
+  if (visit) directions += `${visit.path} `
+  directions += activity
+  if (visit) {
+    directions += `\n\nStill true today: ${visit.note}`
+    if (time === route.when) directions += ' For a quieter visit, try 7–9 am.'
+  }
   const outing = {
     destination: `${route.place}, ${route.borough}`,
     timing: `${savedTime(time)} · ${details}`,
-    directions: `${alternative}Start at ${route.start}. ${activity}`,
+    directions,
   }
   return {
     reply: `${outing.destination} · ${time} · ${details}\n${outing.directions}${attribution}`,

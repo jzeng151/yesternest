@@ -19,6 +19,12 @@ Open the printed loopback URL. The first visit needs no account or third-party k
 
 Explore counts memories and distinct map locations. Bookmark a memory or choose **Save outing** under a browser plan, then open **Saved → Memories** or **Saved → Outings**. The Saved count combines available bookmarks and outings. Both lists are local to this browser profile, not your account. A saved outing keeps the suggested destination, timing, cost and directions, not the chat or group details. Saving does not join a group.
 
+### Quiet Central Park outings
+
+Try **Somewhere quiet to read** for Strawberry Fields, or **Experience this** on _Autumn at the lake_ for the Ramble. Both walks include a **Still true today** note and an approximate round trip in the directions. The suggested 7–9 am window is an editorial pick, not official quiet hours or a live crowd report. Short or mobility-limited plans skip the walk.
+
+Sources checked December 17, 2026: the Central Park Conservancy’s [Strawberry Fields](https://www.centralparknyc.org/locations/strawberry-fields), [Ramble](https://www.centralparknyc.org/locations/the-ramble) and [early visits and viewpoints](https://www.centralparknyc.org/articles/the-beginners-guide-to-photography-in-central-park) guides. Distances double the one-way OSRM walking estimates for [W 72nd to the Imagine mosaic](https://routing.openstreetmap.de/routed-foot/route/v1/driving/-73.975963,40.7762266;-73.9752029,40.7757306?overview=false&steps=true) and [Bow Bridge to Oak Bridge](https://routing.openstreetmap.de/routed-foot/route/v1/driving/-73.9719075,40.7759305;-73.9716102,40.7786343?overview=false&steps=true) (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)). The planner makes no live routing requests.
+
 ## Connect a Linq number
 
 1. Use the [event sandbox](https://linqapp.com/s/events/merry-shipmas) to get a number and API key. Host `npm run build` then `npm start` behind HTTPS with persistent storage (below). Use a fresh `YN_DATA` directory for a demo, never a copy of your personal journal. Don't tunnel the Vite dev server.

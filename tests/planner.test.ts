@@ -17,6 +17,35 @@ test('burnout gets one small, free thing to do, grounded in the attached memory'
   assert.ok(answer.reply.length < 350)
 })
 
+test('quiet Central Park outings pair a present-day detail with a suggested time and a measured walk', () => {
+  const reading = plan('Somewhere quiet to read', examples)
+  assert.match(reading.outing.directions, /Imagine mosaic.*0\.13 mi round trip/)
+  assert.match(reading.outing.directions, /Still true today: .*benches/i)
+  const ramble = plan('Experience this', examples, 'pond')
+  assert.match(ramble.outing.directions, /Bow Bridge.*Oak Bridge.*0\.5 mi round trip/)
+  assert.match(ramble.outing.directions, /Still true today: .*Lake/)
+  for (const result of [reading, ramble]) {
+    assert.match(result.outing.directions, /try 7–9 am/i)
+    assert.ok(result.reply.includes(result.outing.directions))
+  }
+})
+
+test('visit tips respect the actual destination, time and walking constraints', () => {
+  const later = plan('Somewhere quiet to read at 5 pm', examples)
+  assert.match(later.reply, /5 pm/)
+  assert.match(later.reply, /Imagine mosaic/)
+  assert.doesNotMatch(later.reply, /7–9 am/)
+  for (const request of [
+    'quiet indoor reading',
+    'quiet reading in 12 minutes',
+    'quiet reading with no walking',
+    'quiet reading without walking',
+  ]) {
+    const result = plan(request, examples)
+    assert.doesNotMatch(result.reply, /Still true today|round trip|7–9 am/, request)
+  }
+})
+
 test('different wishes pick different local routes, times and activities', () => {
   const requests = [
     ['quiet Brooklyn waterfront', 'coney', /boardwalk/i, /morning/i],

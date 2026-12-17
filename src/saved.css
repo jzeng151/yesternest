@@ -57,6 +57,9 @@
   margin: 14px 0 10px;
   font-size: 28px;
 }
+.outing-list p:not(.outing-time) {
+  white-space: pre-line;
+}
 .outing-list .outing-time,
 .outing-list button {
   display: flex;
