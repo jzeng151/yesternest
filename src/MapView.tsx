@@ -84,15 +84,11 @@ export function Picker({ point, onPick }: { point?: Spot; onPick?: (p: Point) =>
     </>
   )
 }
-export function PlaceMap({ stories }: { stories: Story[] }) {
+export function PlaceMap({ stories, groups }: { stories: Story[]; groups: Map<string, Story[]> }) {
   const el = useRef<HTMLDivElement>(null),
     [selected, pick] = useState(''),
     [error, fail] = useState(false)
-  const groups = new Map<string, Story[]>()
-  for (const m of stories) {
-    const k = `${m.lat},${m.lng}`
-    groups.set(k, [...(groups.get(k) ?? []), m])
-  }
+
   const signature = JSON.stringify(
     [...groups].map(([k, rows]) => [k, rows[0].place, rows[0].kind, rows.length]),
   )

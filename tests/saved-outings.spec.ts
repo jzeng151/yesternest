@@ -1,0 +1,93 @@
+import { expect, test, type Locator } from '@playwright/test'
+
+test('a phone visitor can revisit a saved outing without regenerating it or joining a group', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/')
+  await page.evaluate(() => document.fonts.ready)
+  const nav = await page.getByRole('navigation').boundingBox()
+  async function aboveNavigation(control: Locator) {
+    const box = await control.boundingBox()
+    expect.soft(box!.y).toBeGreaterThanOrEqual(0)
+    expect.soft(box!.y + box!.height).toBeLessThanOrEqual(nav!.y)
+  }
+  await page.getByRole('button', { name: 'Save The Ramble' }).click()
+  await aboveNavigation(page.getByRole('link', { name: 'View saved' }))
+  const planner = page.getByRole('region', { name: 'Where to next?' })
+  const response = page.waitForResponse('**/api/brain')
+  await planner.getByRole('button', { name: 'Somewhere quiet to read' }).click()
+  const { reply } = await (await response).json()
+  const [destination, directions] = reply.split('\n')
+  await expect(planner.getByRole('button', { name: 'Check for a group' })).toBeVisible()
+  const save = planner.getByRole('button', { name: 'Save outing', exact: true })
+  await expect(save).toBeVisible()
+  await save.click()
+  const combined = page.getByRole('link', { name: 'Saved (2)', exact: true })
+  await expect(combined).toBeVisible()
+  await expect(planner.getByRole('status')).toContainText('Outing saved')
+  await aboveNavigation(planner.getByRole('link', { name: 'View saved' }))
+  await aboveNavigation(planner.getByRole('textbox', { name: 'Message' }))
+  const other = await context.newPage()
+  await other.goto('/')
+  await other.getByRole('button', { name: 'Somewhere quiet to read' }).click()
+  await expect(other.getByRole('button', { name: 'Unsave outing' })).toBeVisible()
+  const requests: string[] = []
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/brain')) requests.push(request.url())
+  })
+  await planner.getByRole('link', { name: 'View saved' }).click()
+  await expect(page).toHaveURL(/#\/saved\/outings$/)
+  await page.reload()
+  const outing = page.getByRole('article')
+  await expect(outing).toHaveCount(1)
+  await expect(outing).toContainText(destination.split(' · ')[0])
+  await expect(outing).toContainText(destination.split(' · ').slice(1).join(' · '))
+  await expect(outing).toContainText(directions)
+  await expect(outing).not.toContainText(/GROUP|ANOTHER/)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  await page.getByRole('link', { name: 'Memories (1)' }).click()
+  await expect(page.getByRole('button', { name: 'Unsave The Ramble' })).toBeVisible()
+  await page.getByRole('link', { name: 'Outings (1)' }).click()
+  await page.getByRole('button', { name: 'Remove outing' }).click()
+  await expect(page.getByText('No saved outings yet')).toBeVisible()
+  await expect(other.getByRole('button', { name: 'Save outing', exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Saved (1)', exact: true })).toBeVisible()
+  await expect(page.getByText('No saved outings yet')).toBeVisible()
+  expect(requests).toEqual([])
+})
+
+test('Saved opens directly to outings when there are no memory bookmarks', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Sunset in Brooklyn' }).click()
+  const save = page.getByRole('button', { name: 'Save outing', exact: true })
+  await save.click()
+  await page.getByRole('button', { name: 'Unsave outing' }).click()
+  await expect(page.getByRole('link', { name: 'Saved', exact: true })).toBeVisible()
+  await save.click()
+  await page.getByRole('button', { name: 'Check for a group' }).click()
+  await expect(page.getByRole('log')).toContainText('Not joined.')
+  await expect(save).toHaveCount(0)
+  await page.getByRole('link', { name: 'Saved (1)' }).click()
+  await expect(page).toHaveURL(/#\/saved\/outings$/)
+  await expect(page.getByRole('article')).toHaveCount(1)
+  await expect(page.getByRole('article')).not.toContainText(/Not joined|CREATE|JOIN/)
+})
+
+test('blocked storage never reports a successful save', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Storage is full', 'QuotaExceededError')
+    }
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Save The Ramble' }).click()
+  await expect(page.getByRole('alert')).toContainText('isn’t allowing bookmarks')
+  await page.getByRole('button', { name: 'Somewhere quiet to read' }).click()
+  await page.getByRole('button', { name: 'Save outing', exact: true }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'saved outings' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'View saved' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Saved', exact: true })).toBeVisible()
+})

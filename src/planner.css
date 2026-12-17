@@ -93,7 +93,7 @@
   flex-wrap: wrap;
   gap: 7px;
 }
-.group-offer,
+.outing-actions button,
 .planner-prompts button,
 .planner-sms {
   display: inline-flex;
@@ -120,12 +120,20 @@
   color: #ae5329;
 }
 
-.group-offer {
+.outing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 8px;
-  align-self: flex-start;
+}
+.outing-actions button {
   scroll-margin-bottom: calc(76px + env(safe-area-inset-bottom));
 }
-.group-offer:hover,
+.outing-actions button[aria-pressed='true'] {
+  background: #174b3c;
+  color: white;
+}
+.outing-actions button:not([aria-pressed='true']):hover,
 .planner-prompts button:hover {
   background: #fffef9;
 }

@@ -4,6 +4,29 @@ import { DatabaseSync } from 'node:sqlite'
 import { examples, type Story } from '../src/places.ts'
 import { conversation } from '../server/conversation.ts'
 
+test('saved outings anchor relative times to the New York day of the request', async (t) => {
+  const db = new DatabaseSync(':memory:')
+  t.after(() => db.close())
+  const chat = conversation(
+    db,
+    () => [],
+    (fn) => fn(),
+    {},
+  )
+  const actor = chat.actorId('web', 'visitor')
+  // Still March 7 in New York, just before the spring daylight saving change.
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-03-08T04:30:00Z') })
+  const first = await chat.respond(actor, 'Tomorrow at 5 pm')
+  assert.match(first.reply, /Tomorrow 5 pm/)
+  assert.match(first.outing?.timing ?? '', /^Mar 8, 2026 · 5 pm/)
+  t.mock.timers.setTime(Date.parse('2026-03-08T05:30:00Z'))
+  const next = await chat.respond(actor, 'Tomorrow at 5 pm')
+  assert.match(next.outing?.timing ?? '', /^Mar 9, 2026 · 5 pm/)
+  const today = await chat.respond(actor, 'Today at 5 pm')
+  assert.deepEqual(today.outing, first.outing)
+  assert.equal((await chat.respond(actor, 'GROUP')).outing, undefined)
+})
+
 test('a restarted conversation remembers the actor but rechecks withdrawn publications', async (t) => {
   const db = new DatabaseSync(':memory:')
   t.after(() => db.close())

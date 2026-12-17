@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api, updateDetails } from './api'
 import { useAccount } from './useAccount'
+import { useSaved } from './useSaved'
 import { AccountButton, SaveToAccount } from './Account'
 import { Camera, ImagePlus, BookOpen } from 'lucide-react'
 import {
@@ -120,7 +121,11 @@ function App() {
   const tab = route.slice(2).split('/')[0]
   const [publicItems, load] = useState<Story[]>([])
   const [stale, refresh] = useState(0)
-  const [checked, report] = useState<{ navigation: typeof navigation; state: 'ready' | 'error' }>()
+  const [checked, report] = useState<{
+    navigation: typeof navigation
+    state: 'ready' | 'error'
+    availableIds?: Set<string>
+  }>()
   const state = checked?.navigation === navigation ? checked.state : 'waiting'
   useEffect(() => {
     let live = true
@@ -128,13 +133,15 @@ function App() {
       .then((rows) => {
         if (live) {
           load(rows)
-          report({ navigation, state: 'ready' })
+          const availableIds = new Set([...rows, ...examples].map((story) => story.id))
+          report({ navigation, state: 'ready', availableIds })
         }
       })
       .catch(() => {
         if (live) {
           load([])
-          report({ navigation, state: 'error' })
+          // Keep only the last known availability for Saved, never stale public content.
+          report((last) => ({ navigation, state: 'error', availableIds: last?.availableIds }))
         }
       })
     return () => {
@@ -142,6 +149,7 @@ function App() {
     }
   }, [stale, navigation])
   const stories = [...publicItems, ...examples.slice(1), examples[0]]
+  const saved = useSaved(stories, checked?.availableIds)
   const visiting = tab === 'visit'
   const story = (state === 'ready' ? stories : examples).find((m) => route === '#/visit/' + m.id)
   const [from, remember] = useState('')
@@ -156,7 +164,7 @@ function App() {
   return (
     <>
       {!visiting && !current && !accountMemory && (
-        <Header tab={journal ? 'journal' : tab} add={() => toggle(true)}>
+        <Header tab={journal ? 'journal' : tab} saved={saved} add={() => toggle(true)}>
           {(ready || owner) && <AccountButton owner={owner} onChange={session} />}
         </Header>
       )}
@@ -275,7 +283,11 @@ function App() {
             key={feed}
             hidden={visiting}
             stories={stories}
-            savedOnly={feed === 'saved'}
+            state={state}
+            saved={saved}
+            view={
+              feed !== 'saved' ? 'explore' : route === '#/saved/outings' ? 'outings' : 'memories'
+            }
             requested={!visiting ? requested : undefined}
             onHandled={() => requestPlan(undefined)}
           />
@@ -291,7 +303,7 @@ function App() {
                 : 'This memory is unavailable.'}
           </h2>
           <a className="primary" href={from === 'saved' ? '#/saved' : '#/'}>
-            {from === 'saved' ? 'Saved places' : 'Explore New York'}
+            {from === 'saved' ? 'Saved memories' : 'Explore New York'}
           </a>
         </main>
       )}

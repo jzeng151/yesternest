@@ -10,6 +10,7 @@ import {
 import {
   ArrowUp,
   ArrowUpRight,
+  Bookmark,
   MessageCircle,
   Sunset,
   Trees,
@@ -18,15 +19,17 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { examples } from './places'
+import type { Saved } from './useSaved'
+import type { Answer } from '../server/conversation'
 import './planner.css'
 
 type Message = { message: string; storyId?: string; label?: string; planKey?: string }
-type Answer = { reply: string; photo?: string; planKey?: string }
 type Exchange = { request: Message; answer?: Answer }
 type Turn = { input: string; reply: string; at: string }
 type Health = { ok: boolean; number: string | null; ai?: boolean }
 type Props = {
   ref: Ref<{ focus: () => void }>
+  saved: Saved
   children?: ReactNode
   requested?: { id: string; title: string }
   onHandled?: () => void
@@ -111,7 +114,7 @@ function PlanPhoto({ photo }: { photo: string }) {
   return <img src={photo} alt={memory?.title ?? 'Photo from the suggested memory'} />
 }
 
-export function Planner({ ref, children, requested, onHandled }: Props) {
+export function Planner({ ref, saved, children, requested, onHandled }: Props) {
   const [health, setHealth] = useState<Health | null>()
   const number =
     health?.ok && health.number && /^\+[1-9]\d{6,14}$/.test(health.number) ? health.number : null
@@ -119,9 +122,13 @@ export function Planner({ ref, children, requested, onHandled }: Props) {
   const [draft, setDraft] = useState('')
   const [chat, setChat] = useState<Exchange[]>([])
   const [failed, setFailed] = useState(false)
+  const [saveFailed, setSaveFailed] = useState(false)
   const log = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
+  const saveButton = useRef<HTMLButtonElement>(null)
   const last = chat.at(-1)
+  const outing = last?.answer?.outing
+  const kept = outing && saved.hasOuting(outing)
   const planKey = chat.findLast((turn) => turn.answer?.planKey)?.answer?.planKey
   const busy = !!last && !last.answer && !failed
 
@@ -132,11 +139,12 @@ export function Planner({ ref, children, requested, onHandled }: Props) {
   }
   useImperativeHandle(ref, () => ({ focus }), [])
 
-  // A reply can insert the group action above the field after it was focused.
+  // Replies and save confirmations can push the field behind the mobile navigation.
   useLayoutEffect(() => {
     const field = input.current
-    if (field && field === document.activeElement) field.form?.scrollIntoView({ block: 'nearest' })
-  }, [last, failed, number])
+    if (field === document.activeElement || saveButton.current === document.activeElement)
+      field?.form?.scrollIntoView({ block: 'nearest' })
+  }, [last, failed, number, kept, saveFailed])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -174,6 +182,7 @@ export function Planner({ ref, children, requested, onHandled }: Props) {
     if (busy || !request.message) return
     if (!request.storyId) input.current?.focus({ preventScroll: true })
     setFailed(false)
+    setSaveFailed(false)
     setChat((prev) => [...(failed ? prev.slice(0, -1) : prev), { request }])
     const { message, storyId, planKey } = request
     try {
@@ -254,9 +263,38 @@ export function Planner({ ref, children, requested, onHandled }: Props) {
             </div>
           )}
           {last?.answer?.planKey && last.answer.photo !== undefined && (
-            <button className="group-offer" onClick={() => send({ message: 'GROUP', planKey })}>
-              <UsersRound /> Check for a group
-            </button>
+            <>
+              <div className="outing-actions">
+                {outing && (
+                  <button
+                    ref={saveButton}
+                    aria-pressed={kept}
+                    onClick={() => {
+                      try {
+                        saved.setOuting(outing, !kept)
+                        setSaveFailed(false)
+                      } catch {
+                        setSaveFailed(true)
+                      }
+                    }}
+                  >
+                    <Bookmark fill={kept ? 'currentColor' : 'none'} />
+                    {kept ? 'Unsave outing' : 'Save outing'}
+                  </button>
+                )}
+                <button onClick={() => send({ message: 'GROUP', planKey })}>
+                  <UsersRound /> Check for a group
+                </button>
+              </div>
+              <div className="save-feedback" role="status">
+                {kept && (
+                  <>
+                    Outing saved. <a href="#/saved/outings">View saved</a>
+                  </>
+                )}
+              </div>
+              {saveFailed && <p role="alert">Couldn’t update saved outings in this browser.</p>}
+            </>
           )}
           <form
             onSubmit={(event) => {
